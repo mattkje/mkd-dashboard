@@ -3,10 +3,12 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router';
 import LoginView from './views/LoginView.vue';
 import LogsDialog from './components/LogsDialog.vue';
+import CaddyEditor from './components/CaddyEditor.vue';
 import Toaster from './components/Toaster.vue';
 import { getJson, localJson, post } from './api.js';
 import { lockedOut, serverPath, state } from './store.js';
 import { theme } from './theme.js';
+import { fallback, serverPicture } from './pictures.js';
 
 const route = useRoute();
 const router = useRouter();
@@ -18,14 +20,30 @@ const NAV = [
   { to: '/updates', label: 'Updates', remote: true, icon: 'M12 3v12M7 10l5 5 5-5M5 21h14' },
   { to: '/docker', label: 'Docker', icon: 'M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8' },
   { to: '/files', label: 'Files', remote: true, icon: 'M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z' },
-  { to: '/terminal', label: 'Terminal', icon: 'M4 5h16v14H4zM8 10l3 2-3 2M13 15h3' },
+  // Other servers: only those with "ssh" in servers.json (the terminal runs through ssh from here).
+  { to: '/terminal', label: 'Terminal', remote: 'terminal', icon: 'M4 5h16v14H4zM8 10l3 2-3 2M13 15h3' },
+  // Only other servers that have projects in deploy.json.
+  { to: '/deploy', label: 'Deploy', remote: 'deploy', remoteOnly: true, icon: 'M12 3l4 4h-3v6h-2V7H8zM5 14v5h14v-5' },
+  // Devices plugged into (or paired with) this machine over adb.
+  { to: '/network', label: 'Network', icon: 'M12 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM5 17a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM19 17a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM12 7v5M12 12l-6 5M12 12l6 5' },
+  { to: '/devices', label: 'Devices', icon: 'M3 9a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3h-3l-2-3h-2l-2 3H6a3 3 0 0 1-3-3zM8 11.5h.01M16 11.5h.01' },
 ];
+
+// Whether a page exists for a server ('' = this one).
+function hasPage(item, server) {
+  if (!server.id) return !item.remoteOnly;
+  if (item.remote === true) return true;
+  return Boolean(item.remote && server[item.remote]);
+}
 
 // The camera is a "web" server: selecting it opens its own dashboard full-screen (CameraView),
 // so there are no agent tabs to show for it.
 const currentWeb = computed(() => state.servers.find((s) => s.id === state.server)?.web);
 // Another server shows only the pages its agent answers (see server/agent.js).
-const nav = computed(() => (currentWeb.value ? [] : NAV.filter((item) => !state.server || item.remote).map((item) => ({ ...item, to: serverPath(item.to) }))));
+const currentServer = computed(() => state.servers.find((s) => s.id === state.server) || { id: state.server });
+const nav = computed(() => (currentWeb.value ? [] : NAV.filter((item) => hasPage(item, currentServer.value)).map((item) => ({ ...item, to: serverPath(item.to) }))));
+// Highlights a tab on its sub-pages too (a device's page under Devices).
+const isCurrent = (to) => (to === '/' || /^\/s\/[^/]+$/.test(to) ? route.path === to : route.path === to || route.path.startsWith(`${to}/`));
 const serverName = computed(() => (state.server ? state.servers.find((s) => s.id === state.server)?.name : null));
 // state.servers lists this machine first; the switcher only appears when there are others.
 const hasOthers = computed(() => state.servers.some((s) => !s.self));
@@ -47,7 +65,7 @@ function switchServer(id) {
   if (picked && picked.web) { router.push('/camera'); closeMenus(); return; }
   const page = route.path.replace(/^\/s\/[^/]+/, '') || '/';
   const item = NAV.find((n) => n.to === page);
-  const target = item && (item.remote || !id) ? page : '/';
+  const target = item && hasPage(item, picked || { id }) ? page : '/';
   router.push(id ? `/s/${id}${target === '/' ? '' : target}` : target);
   closeMenus();
 }
@@ -119,7 +137,7 @@ onMounted(async () => {
               :title="`Showing ${shown?.name}. Switch server`"
               @click="toggle('servers')"
             >
-              <span class="sdot" :class="dot(shown)"></span>
+              <span class="server-pic"><img :src="serverPicture(shown)" alt="" @error="fallback"><span class="sdot" :class="dot(shown)"></span></span>
               <span class="switcher-name">{{ shown?.name }}</span>
               <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg>
             </button>
@@ -134,7 +152,7 @@ onMounted(async () => {
                 :aria-checked="s.id === state.server"
                 @click="switchServer(s.id)"
               >
-                <span class="sdot" :class="dot(s)"></span>
+                <span class="server-pic big"><img :src="serverPicture(s)" alt="" @error="fallback"><span class="sdot" :class="dot(s)"></span></span>
                 <span class="item-text">
                   <strong>{{ s.name }}</strong>
                   <span class="muted">{{ s.self ? 'This server' : s.web ? 'Camera dashboard' : s.up === false ? `${s.host} · not answering` : s.host }}</span>
@@ -146,13 +164,13 @@ onMounted(async () => {
         </div>
         <!-- On phones this becomes a tab bar fixed to the bottom of the screen. -->
         <nav class="tabs">
-          <RouterLink v-for="item in nav" :key="item.to" :to="item.to" :title="item.label">
+          <RouterLink v-for="item in nav" :key="item.to" :to="item.to" :title="item.label" :class="{ current: isCurrent(item.to) }">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path :d="item.icon"/></svg>
             <span>{{ item.label }}</span>
             <b v-if="item.to === '/updates' && !state.server && state.updates" class="badge">{{ state.updates }}</b>
           </RouterLink>
         </nav>
-        <div class="menu-wrap" @click.stop>
+        <div class="menu-wrap account-wrap" @click.stop>
           <button
             type="button"
             class="icon-btn"
@@ -164,6 +182,7 @@ onMounted(async () => {
             @click="toggle('account')"
           >
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8M14 5v4M8 15v4"/></svg>
+            <span class="side-label">Settings</span>
           </button>
           <div v-if="menu === 'account'" class="popover account-menu" role="menu">
             <p class="popover-label">Appearance</p>
@@ -197,6 +216,7 @@ onMounted(async () => {
         </RouterView>
       </main>
       <LogsDialog />
+      <CaddyEditor :open="state.caddy" @close="state.caddy = false" />
     </div>
   </template>
   <Toaster />

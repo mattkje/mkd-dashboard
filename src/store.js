@@ -17,12 +17,25 @@ export const state = reactive({
   // Other machines with an agent (server/servers.js), and the one being shown ('' = this one).
   servers: [],
   server: '',
+  // The Caddyfile editor is open (for the shown server).
+  caddy: false,
 });
+
+// An app run by Caddy's own service opens the Caddyfile editor instead of a link.
+export function isCaddy(app) {
+  return Boolean(app && !app.url && /^caddy(\.service)?$/.test(app.service || ''));
+}
+
+export function openCaddy() {
+  state.openMenu = null;
+  state.caddy = true;
+}
 
 export function lockedOut() {
   state.session.authed = false;
   state.openMenu = null;
   state.logs = null;
+  state.caddy = false;
 }
 
 // Paths for pages of the shown server: /files on this one, /s/prod/files on another.

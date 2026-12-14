@@ -98,7 +98,7 @@ onUnmounted(() => clearInterval(timer));
 
     <EmptyState v-if="error" error :title="friendlyError.title" :text="friendlyError.text" />
     <EmptyState v-else-if="containers && !containers.length" title="No containers" text="Nothing has been created with Docker on this server yet." />
-    <div v-else-if="!containers" class="skeleton" style="height: 320px; border-radius: 16px"></div>
+    <div v-else-if="!containers" class="skeleton" style="height: 320px; border-radius: var(--r)"></div>
 
     <section v-for="g in groups" :key="g.project" class="stack">
       <header class="stack-head">
@@ -161,7 +161,7 @@ onUnmounted(() => clearInterval(timer));
 .stack { margin-top: 24px; }
 .stack-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 10px; }
 .stack-head h2 { flex: 1; min-width: 200px; margin: 0; }
-.list { border: 1px solid var(--line); border-radius: 16px; background: var(--card); overflow: hidden; }
+.list { border: 1px solid var(--line); border-radius: var(--r); background: var(--card); overflow: hidden; }
 .row {
   display: grid;
   grid-template-columns: auto minmax(0, 1.3fr) minmax(0, 1fr) 90px 290px;

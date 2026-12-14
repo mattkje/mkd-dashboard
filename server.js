@@ -26,12 +26,19 @@ const power = require('./server/power');
 const agent = require('./server/agent');
 const servers = require('./server/servers');
 const camera = require('./server/camera');
+const caddy = require('./server/caddy');
+const devices = require('./server/devices');
+const pocketserver = require('./server/pocketserver');
+const deploy = require('./server/deploy');
+const tailscale = require('./server/tailscale');
+const cecil = require('./server/cecil');
 const { HttpError, sendJson } = require('./server/http');
 
 const PORT = Number(process.env.PORT) || 8090;
 // Published on the tailnet through `tailscale serve`, so only loopback by default.
 const HOST = process.env.HOST || '127.0.0.1';
-const STATIC_DIR = path.join(__dirname, 'dist');
+// Built frontend; STATIC_DIR points elsewhere for testing a build without touching dist/.
+const STATIC_DIR = path.resolve(process.env.STATIC_DIR || path.join(__dirname, 'dist'));
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -66,6 +73,7 @@ const routes = [
 
   ['GET', /^\/api\/system$/, () => system.stats()],
   ['POST', /^\/api\/system\/power\/([\w-]+)$/, (req, res, [action]) => system.control(action)],
+  ['POST', /^\/api\/system\/units\/([\w@.:-]+)\/(retry|reset)$/, (req, res, [unit, action]) => system.unitAction(unit, action)],
   ['GET', /^\/api\/system\/processes$/, (req, res, params, url) => system.processes(param(url, 'sort'))],
   ['POST', /^\/api\/system\/processes\/(\d+)\/kill$/, (req, res, [pid]) => system.killProcess(pid)],
   ['GET', /^\/api\/system\/journal$/, (req, res, params, url) => (
@@ -106,11 +114,63 @@ const routes = [
     req, param(url, 'path'), param(url, 'name'), param(url, 'overwrite') === '1',
   )],
 
-  ['GET', /^\/api\/terminal\/sessions$/, () => terminal.sessions()],
-  ['POST', /^\/api\/terminal\/sessions\/([\w.-]+)\/kill$/, (req, res, [name]) => terminal.killSession(name)],
-  ['POST', /^\/api\/terminal\/sessions\/([\w.-]+)\/rename$/, (req, res, [name]) => terminal.renameSession(name, req)],
-  ['GET', /^\/api\/terminal\/sessions\/([\w.-]+)\/capture$/, (req, res, [name]) => terminal.captureSession(name)],
+  ['GET', /^\/api\/tailscale$/, () => tailscale.status()],
+  ['GET', /^\/api\/cecil$/, () => cecil.health()],
+  ['GET', /^\/api\/caddy$/, () => caddy.read()],
+
+  // Device manager: adb devices on this machine (see server/devices.js).
+  ['GET', /^\/api\/devices$/, () => devices.list()],
+  ['GET', /^\/api\/devices\/saved$/, () => devices.saved()],
+  ['GET', /^\/api\/devices\/([\w.-]+)\/summary$/, (req, res, [id]) => devices.summary(id)],
+  ['POST', /^\/api\/devices\/([\w.-]+)\/remote\/(\w+)$/, (req, res, [id, button]) => devices.remote(id, button)],
+  ['POST', /^\/api\/devices\/([\w.-]+)\/touch$/, (req, res, [id]) => devices.touch(id, req)],
+  ['POST', /^\/api\/devices\/([\w.-]+)\/stick$/, (req, res, [id]) => devices.stick(id, req)],
+  ['GET', /^\/api\/devices\/([\w.-]+)\/apps\/([A-Z0-9]{9})\/icon$/, (req, res, [id, titleId]) => devices.appIcon(id, titleId, res)],
+  ['GET', /^\/api\/devices\/psn-login$/, () => ({ url: devices.psnLoginUrl() })],
+  ['POST', /^\/api\/devices\/([\w.-]+)\/pair$/, (req, res, [id]) => devices.psPair(id, req)],
+  ['GET', /^\/api\/devices\/([\w.-]+)\/status$/, (req, res, [id]) => devices.status(id)],
+  ['POST', /^\/api\/devices\/([\w.-]+)\/shell$/, (req, res, [id]) => devices.shell(id, req)],
+  ['POST', /^\/api\/devices\/([\w.-]+)\/action\/([\w-]+)$/, (req, res, [id, name]) => devices.action(id, name)],
+  ['GET', /^\/api\/devices\/([\w.-]+)\/apps$/, (req, res, [id], url) => devices.apps(id, param(url, 'all') === '1')],
+  ['POST', /^\/api\/devices\/([\w.-]+)\/apps\/([\w.]+)\/(\w+)$/, (req, res, [id, pkg, name]) => devices.appAction(id, pkg, name)],
+  ['POST', /^\/api\/devices\/([\w.-]+)\/install$/, (req, res, [id], url) => devices.install(req, id, param(url, 'name'))],
+  ['GET', /^\/api\/devices\/([\w.-]+)\/files$/, (req, res, [id], url) => devices.files(id, param(url, 'path'))],
+  ['GET', /^\/api\/devices\/([\w.-]+)\/files\/download$/, (req, res, [id], url) => devices.download(id, param(url, 'path'), res)],
+  ['POST', /^\/api\/devices\/([\w.-]+)\/files\/upload$/, (req, res, [id], url) => devices.upload(req, id, param(url, 'path'), param(url, 'name'))],
+  ['POST', /^\/api\/devices\/([\w.-]+)\/files\/delete$/, (req, res, [id]) => devices.remove(id, req)],
+  ['POST', /^\/api\/devices\/([\w.-]+)\/files\/mkdir$/, (req, res, [id]) => devices.mkdir(id, req)],
+  ['GET', /^\/api\/devices\/([\w.-]+)\/screen$/, (req, res, [id], url) => devices.screenshot(id, res, param(url, 'eye'))],
+  ['GET', /^\/api\/devices\/([\w.-]+)\/stream$/, (req, res, [id], url) => devices.stream(id, req, res, param(url, 'eye'))],
+  // PocketServer, the iPhone's web server (server/pocketserver.js).
+  ['GET', /^\/api\/devices\/([\w.-]+)\/pocketserver$/, (req, res, [id]) => pocketserver.status(id)],
+  ['POST', /^\/api\/devices\/([\w.-]+)\/pocketserver\/settings$/, (req, res, [id]) => pocketserver.saveSettings(id, req)],
+  ['POST', /^\/api\/devices\/([\w.-]+)\/pocketserver\/restart$/, (req, res, [id]) => pocketserver.restart(id)],
+  ['POST', /^\/api\/devices\/([\w.-]+)\/pocketserver\/home$/, (req, res, [id]) => pocketserver.setHome(id, req)],
+  ['POST', /^\/api\/devices\/([\w.-]+)\/pocketserver\/deploy\/begin$/, (req, res, [id]) => pocketserver.deployBegin(id, req)],
+  ['POST', /^\/api\/devices\/([\w.-]+)\/pocketserver\/deploy\/file$/, (req, res, [id], url) => pocketserver.deployFile(
+    req, id, param(url, 'site'), param(url, 'path'), param(url, 'unzip') === '1',
+  )],
+  ['POST', /^\/api\/devices\/([\w.-]+)\/pocketserver\/deploy\/commit$/, (req, res, [id]) => pocketserver.deployCommit(id, req)],
+  ['POST', /^\/api\/devices\/([\w.-]+)\/pocketserver\/sites\/([\w.-]+)\/delete$/, (req, res, [id, site]) => pocketserver.removeSite(id, site)],
+  ['POST', /^\/api\/caddy$/, (req) => caddy.save(req)],
+
+  // What this machine has installed (deploy.json "target" entries); used by the main dashboard.
+  ['GET', /^\/api\/deploy$/, () => deploy.targetsState()],
+  ['POST', /^\/api\/deploy\/([\w-]+)\/install$/, (req, res, [id], url) => deploy.install(req, res, id, param(url, 'version'))],
+  ['POST', /^\/api\/deploy\/([\w-]+)\/rollback$/, (req, res, [id]) => deploy.rollback(req, res, id)],
+
+  ...terminalRoutes(''),
 ];
+
+// The terminal of this machine, or of another one through ssh (see server/terminal.js).
+function terminalRoutes(server) {
+  return [
+    ['GET', /^\/api\/terminal\/sessions$/, () => terminal.sessions(server)],
+    ['POST', /^\/api\/terminal\/sessions\/([\w.-]+)\/kill$/, (req, res, [name]) => terminal.killSession(name, server)],
+    ['POST', /^\/api\/terminal\/sessions\/([\w.-]+)\/rename$/, (req, res, [name]) => terminal.renameSession(name, req, server)],
+    ['GET', /^\/api\/terminal\/sessions\/([\w.-]+)\/capture$/, (req, res, [name]) => terminal.captureSession(name, server)],
+  ];
+}
 
 async function handleApi(req, res, url) {
   const { pathname } = url;
@@ -136,13 +196,22 @@ async function handleApi(req, res, url) {
   if (!auth.isAuthed(req)) throw new HttpError(401, 'not logged in');
   // Pages of another machine: passed on to its agent (see server/servers.js).
   const remote = pathname.match(/^\/api\/servers\/([a-z0-9-]+)(\/api\/.*)$/);
-  if (remote) return servers.proxy(req, res, remote[1], remote[2] + url.search);
+  if (remote) {
+    const [, server, rest] = remote;
+    // Answered here: the terminal runs over ssh from this machine, and deploys are built here.
+    if (rest.startsWith('/api/terminal/')) return runRoute(req, res, new URL(rest + url.search, 'http://x'), terminalRoutes(server));
+    if (rest === '/api/deploy' || rest.startsWith('/api/deploy/')) {
+      const body = await deploy.handleRemote(req, server, rest, url);
+      return sendJson(res, 200, body);
+    }
+    return servers.proxy(req, res, server, rest + url.search);
+  }
   return runRoute(req, res, url);
 }
 
-async function runRoute(req, res, url) {
+async function runRoute(req, res, url, table = routes) {
   const { pathname } = url;
-  for (const [method, pattern, handler] of routes) {
+  for (const [method, pattern, handler] of table) {
     const match = pathname.match(pattern);
     if (!match) continue;
     if (req.method !== method) continue;
@@ -161,7 +230,11 @@ function serveStatic(req, res, url) {
     res.writeHead(403);
     return res.end();
   }
-  if (urlPath === '/' || !path.extname(urlPath)) file = path.join(STATIC_DIR, 'index.html');
+  // A folder with its own index.html (e.g. a design experiment in public/) is served as is;
+  // any other path without an extension is a route of the app.
+  const ownIndex = path.join(file, 'index.html');
+  if (urlPath !== '/' && !path.extname(urlPath) && fs.existsSync(ownIndex)) file = ownIndex;
+  else if (urlPath === '/' || !path.extname(urlPath)) file = path.join(STATIC_DIR, 'index.html');
   fs.readFile(file, (err, data) => {
     if (err) {
       res.writeHead(404);
@@ -212,6 +285,7 @@ server.on('upgrade', (req, socket, head) => {
 });
 
 monitor.start();
+system.startAutoRetry();
 
 server.listen(PORT, HOST, () => {
   console.log(`${agent.enabled ? 'Agent' : 'Dashboard'} on http://${HOST}:${PORT}`);

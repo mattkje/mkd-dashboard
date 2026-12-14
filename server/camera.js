@@ -59,4 +59,19 @@ function proxy(req, res, subpath) {
   req.pipe(upstream);
 }
 
-module.exports = { enabled, info, proxy };
+// Whether the camera answers (the device manager shows it online when it does). Cached briefly.
+let lastPing = { at: 0, up: false };
+function reachable() {
+  if (!enabled) return Promise.resolve(false);
+  if (Date.now() - lastPing.at < 10000) return Promise.resolve(lastPing.up);
+  return new Promise((resolve) => {
+    const done = (up) => { lastPing = { at: Date.now(), up }; resolve(up); };
+    const req = http.request({ host, port, method: 'HEAD', path: '/', headers: authHeader ? { authorization: authHeader } : {}, agent: false, timeout: 3000 },
+      (res) => { res.resume(); done(res.statusCode < 500); });
+    req.on('timeout', () => req.destroy());
+    req.on('error', () => done(false));
+    req.end();
+  });
+}
+
+module.exports = { enabled, info, proxy, reachable };

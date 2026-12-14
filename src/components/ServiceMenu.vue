@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue';
 import { post, refreshStatus } from '../api.js';
-import { openLogs, state } from '../store.js';
+import { isCaddy, openCaddy, openLogs, state } from '../store.js';
 import { toast } from '../toast.js';
 
 const CONFIRM = new Set(['stop', 'disable']);
@@ -22,6 +22,7 @@ const DONE = {
 };
 
 const props = defineProps({ appId: String });
+const caddy = computed(() => isCaddy(state.config?.groups.flatMap((g) => g.apps).find((a) => a.id === props.appId)));
 
 const service = computed(() => state.status[props.appId]?.service);
 const running = computed(() => service.value?.active === 'active');
@@ -87,6 +88,7 @@ async function run(action) {
         @click="run(action)"
       >{{ label(action) }}</button>
     </template>
+    <button v-if="caddy" type="button" class="menu-logs" @click="openCaddy">Edit Caddyfile</button>
     <button v-if="service" type="button" class="menu-logs" @click="openLogs(service.unit, `/api/apps/${appId}/logs`)">View logs</button>
   </div>
 </template>

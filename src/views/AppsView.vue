@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import AppCard from '../components/AppCard.vue';
+import CecilPanel from '../components/CecilPanel.vue';
 import AppEditor from '../components/AppEditor.vue';
 import ConfirmButton from '../components/ConfirmButton.vue';
 import EmptyState from '../components/EmptyState.vue';
@@ -234,6 +235,7 @@ onUnmounted(() => {
         </div>
       </template>
     </header>
+    <CecilPanel v-if="!draft && state.server" :server="state.server" />
     <p v-if="draft" class="muted small hint">Drag tiles to reorder or move them between groups. Click a tile to edit it.</p>
 
     <EmptyState v-if="configError" error title="Could not load apps.json" :text="configError" />
@@ -241,7 +243,7 @@ onUnmounted(() => {
       <section v-for="n in 2" :key="n" class="group">
         <div class="skeleton" style="width: 120px; height: 14px"></div>
         <div class="grid" style="margin-top: 14px">
-          <div v-for="m in 5" :key="m" class="skeleton" style="height: 140px; border-radius: 16px"></div>
+          <div v-for="m in 5" :key="m" class="skeleton" style="height: 140px; border-radius: var(--r)"></div>
         </div>
       </section>
     </template>
@@ -311,7 +313,7 @@ onUnmounted(() => {
 .add-tile {
   min-height: 120px;
   border: 1px dashed var(--line-strong);
-  border-radius: 16px;
+  border-radius: var(--r);
   background: none;
   color: var(--muted);
   cursor: pointer;

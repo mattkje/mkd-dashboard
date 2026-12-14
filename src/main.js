@@ -3,6 +3,7 @@ import { createRouter, createWebHistory } from 'vue-router';
 import App from './App.vue';
 import AppsView from './views/AppsView.vue';
 import { state } from './store.js';
+import '@fontsource-variable/inter';
 import './style.css';
 
 const router = createRouter({
@@ -16,19 +17,23 @@ const router = createRouter({
     { path: '/camera', component: () => import('./views/CameraView.vue'), meta: { title: 'Camera' } },
     { path: '/files', component: () => import('./views/FilesView.vue'), meta: { title: 'Files' } },
     { path: '/terminal', component: () => import('./views/TerminalView.vue'), meta: { title: 'Terminal' } },
+    { path: '/network', component: () => import('./views/NetworkView.vue'), meta: { title: 'Network' } },
+    { path: '/devices', component: () => import('./views/DevicesView.vue'), meta: { title: 'Devices' } },
+    { path: '/devices/:id', component: () => import('./views/DeviceView.vue'), meta: { title: 'Device' } },
     // Another server's pages (see server/servers.js): the same views, talking to its agent.
     { path: '/s/:server', component: AppsView, meta: { title: 'Apps' } },
     { path: '/s/:server/system', component: () => import('./views/SystemView.vue'), meta: { title: 'System' } },
     { path: '/s/:server/updates', component: () => import('./views/UpdatesView.vue'), meta: { title: 'Updates' } },
     { path: '/s/:server/files', component: () => import('./views/FilesView.vue'), meta: { title: 'Files' } },
+    { path: '/s/:server/terminal', component: () => import('./views/TerminalView.vue'), meta: { title: 'Terminal' } },
+    { path: '/s/:server/deploy', component: () => import('./views/DeployView.vue'), meta: { title: 'Deploy' } },
     { path: '/:rest(.*)*', redirect: '/' },
   ],
 });
 
 // Switching server starts its pages from scratch (apps, statuses, update counts).
 router.beforeEach((to) => {
-  // /camera is the proxied camera dashboard; treat it as the 'cam' server so the dropdown reflects it.
-  const server = typeof to.params.server === 'string' ? to.params.server : (to.path === '/camera' ? 'cam' : '');
+  const server = typeof to.params.server === 'string' ? to.params.server : '';
   if (server !== state.server) {
     state.server = server;
     state.config = null;

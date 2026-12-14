@@ -70,7 +70,7 @@ onUnmounted(() => clearTimeout(timer));
   min-height: 64px;
   padding: 10px 14px 10px 10px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--r);
   background: var(--bg);
   color: var(--text);
   text-align: left;
@@ -90,7 +90,7 @@ onUnmounted(() => clearTimeout(timer));
   place-items: center;
   width: 40px;
   height: 40px;
-  border-radius: 10px;
+  border-radius: var(--r-sm);
   background: color-mix(in srgb, var(--tone) 12%, transparent);
   color: var(--tone);
 }

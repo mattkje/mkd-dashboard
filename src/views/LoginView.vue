@@ -59,7 +59,7 @@ async function login() {
   width: min(340px, 100%);
   padding: 32px 28px 20px;
   border: 1px solid var(--line);
-  border-radius: 20px;
+  border-radius: 12px;
   background: var(--card);
   box-shadow: var(--shadow);
   text-align: center;

@@ -45,7 +45,7 @@ defineExpose({ canPreview: (path) => Object.values(KINDS).some((re) => re.test(p
 
 <style scoped>
 .preview { width: min(1200px, calc(100vw - 32px)); }
-.stage { display: grid; place-items: center; min-height: 200px; border-radius: 10px; background: var(--bg); overflow: hidden; }
+.stage { display: grid; place-items: center; min-height: 200px; border-radius: var(--r-sm); background: var(--bg); overflow: hidden; }
 img, video { display: block; max-width: 100%; max-height: 76vh; object-fit: contain; }
 audio { width: min(480px, 100%); margin: 40px 20px; }
 iframe { width: 100%; height: 76vh; border: 0; background: #fff; }

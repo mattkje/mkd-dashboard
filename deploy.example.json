@@ -1,0 +1,23 @@
+[
+  {
+    "id": "mkd-core",
+    "name": "MKD Core",
+    "server": "prod",
+    "repo": "mattkje/mkd-core",
+    "icon": "/icons/mkd-core.png",
+    "build": [["./gradlew", "--no-daemon", "bootJar"]],
+    "env": { "JAVA_HOME": "/usr/lib/jvm/java-21-openjdk-amd64" },
+    "artifact": "build/libs/*.jar",
+    "assetPattern": "\\.jar$",
+    "version": { "file": "gradle.properties", "pattern": "currentVersion=(.+)" }
+  },
+  {
+    "id": "mkd-gui",
+    "name": "MKD GUI",
+    "server": "prod",
+    "repo": "mattkje/mkd-gui",
+    "type": "static",
+    "build": [["npm", "ci"], ["npm", "run", "sh_build"]],
+    "artifact": "dist"
+  }
+]

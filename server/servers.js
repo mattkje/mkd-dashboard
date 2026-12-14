@@ -1,7 +1,10 @@
 // Other machines this dashboard controls, each running this checkout in agent mode
 // (server/agent.js). They are listed in servers.json (not in git, it holds the tokens):
 //
-//   [{ "id": "prod", "name": "mkd-server-prod", "url": "http://100.125.237.48:8099", "token": "..." }]
+//   [{ "id": "prod", "name": "mkd-server-prod", "url": "http://100.125.237.48:8099", "token": "...", "ssh": "mkd-server" }]
+//
+// "ssh" (optional) is a host from the dashboard user's ~/.ssh/config (key login, no password).
+// With it, the Terminal page works for that server too: shells there run through ssh, in tmux.
 //
 // Nothing stays connected: the browser's requests for a server's pages are passed on to its agent
 // one by one, and the monitor asks each agent for a short status every few minutes.
@@ -10,10 +13,10 @@ const http = require('node:http');
 const https = require('node:https');
 const path = require('node:path');
 const { HttpError } = require('./http');
-const camera = require('./camera');
 
 const SERVERS_FILE = process.env.SERVERS_FILE || path.join(__dirname, '..', 'servers.json');
 const ID = /^[a-z0-9-]{1,32}$/;
+const SSH_HOST = /^[A-Za-z0-9][\w.@-]{0,100}$/;
 const HEADERS_TIMEOUT_MS = 20000;
 // Response headers worth passing on (downloads, streamed logs, caching).
 const PASS_BACK = ['content-type', 'content-length', 'content-disposition', 'content-range', 'accept-ranges', 'cache-control', 'x-accel-buffering'];
@@ -29,17 +32,26 @@ function load() {
   }
   return (Array.isArray(raw) ? raw : []).filter((s) => {
     const ok = s && ID.test(s.id) && typeof s.token === 'string' && s.token && /^https?:\/\/[^/]+\/?$/.test(s.url || '');
+    if (ok && s.ssh !== undefined && !SSH_HOST.test(String(s.ssh))) {
+      console.error(`servers.json: ignoring invalid ssh host of ${s.id}`);
+      delete s.ssh;
+    }
     if (!ok) console.error(`servers.json: skipping invalid entry ${JSON.stringify(s?.id)}`);
     return ok;
   });
 }
 
-// What the browser may know: no URLs with ports, no tokens. The camera (if configured) is a
-// web entry rather than an agent — selecting it opens its proxied dashboard (see server/camera.js).
+// What the browser may know: no URLs with ports, no tokens.
 function list() {
-  const servers = load().map((s) => ({ id: s.id, name: s.name || s.id, host: new URL(s.url).hostname }));
-  const cam = camera.info();
-  if (cam) servers.push(cam);
+  const deployable = require('./deploy').serversWithProjects();
+  const servers = load().map((s) => ({
+    id: s.id,
+    name: s.name || s.id,
+    host: new URL(s.url).hostname,
+    terminal: Boolean(s.ssh),
+    deploy: deployable.has(s.id),
+  }));
+  // The camera used to be listed here as a "web" server; it's a device now (devices.json "web").
   return servers;
 }
 
@@ -103,4 +115,4 @@ function reachable(server) {
   });
 }
 
-module.exports = { load, list, proxy, reachable };
+module.exports = { load, list, find, request, proxy, reachable };

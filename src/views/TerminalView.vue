@@ -7,6 +7,7 @@ import { WebLinksAddon } from '@xterm/addon-web-links';
 import '@xterm/xterm/css/xterm.css';
 import ConfirmButton from '../components/ConfirmButton.vue';
 import { getJson, post } from '../api.js';
+import { state } from '../store.js';
 import { attempt, toast } from '../toast.js';
 
 defineOptions({ name: 'TerminalView' });
@@ -29,6 +30,13 @@ const connected = ref(false);
 const ended = ref('');
 // With tmux: the server's sessions and the one shown. Without: a single plain shell.
 const tmux = ref(null);
+// Which machine this terminal is on ('' = this one; others go through ssh). Fixed per instance:
+// App.vue keys the page by server, so each server keeps its own terminal alive.
+const server = state.server;
+// Claude Code is only offered on this machine.
+const claude = ref(!server);
+// This terminal's server, even while another server's pages are shown (the page stays alive).
+const termApi = (url) => (server ? `/api/servers/${server}${url}` : url);
 const sessions = ref([]);
 const current = ref(null);
 const ctrl = ref(false);
@@ -61,11 +69,11 @@ const term = new Terminal({
   macOptionIsMeta: true,
   allowProposedApi: true,
   theme: {
-    background: '#161513',
-    foreground: '#ecebe6',
-    cursor: '#ecebe6',
-    cursorAccent: '#161513',
-    selectionBackground: '#5a564e',
+    background: '#181717',
+    foreground: '#f7f5f4',
+    cursor: '#f7f5f4',
+    cursorAccent: '#181717',
+    selectionBackground: '#444342',
     black: '#2a2926',
     red: '#e26a5f',
     green: '#5cbf7c',
@@ -233,6 +241,7 @@ function connect(name = current.value, start = null) {
   const params = new URLSearchParams({ cols: term.cols, rows: term.rows });
   if (name) params.set('session', name);
   if (start) params.set('start', start);
+  if (server) params.set('server', server);
   const socket = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/api/terminal?${params}`);
   ws = socket;
   socket.onopen = () => {
@@ -263,10 +272,11 @@ function reconnect() {
 // Sessions
 
 async function loadSessions() {
-  const result = await getJson('/api/terminal/sessions').catch(() => null);
+  const result = await getJson(termApi('/api/terminal/sessions')).catch(() => null);
   if (!result) return;
   tmux.value = result.tmux;
   sessions.value = result.sessions;
+  claude.value = result.claude !== false;
 }
 
 function nextName(base = 'main') {
@@ -286,6 +296,7 @@ function newSession(start = null) {
 
 // A new session with Claude Code running in it (or, without tmux, typed into this shell).
 function startClaude() {
+  if (!claude.value) return;
   if (tmux.value) newSession('claude');
   else {
     send({ type: 'input', data: 'claude\r' });
@@ -303,7 +314,7 @@ function step(delta) {
 }
 
 async function endSession(name) {
-  if (!(await attempt(() => post(`/api/terminal/sessions/${name}/kill`), `Ended ${name}`))) return;
+  if (!(await attempt(() => post(termApi(`/api/terminal/sessions/${name}/kill`)), `Ended ${name}`))) return;
   await loadSessions();
   if (name !== current.value) return;
   const other = sessions.value[0];
@@ -327,7 +338,7 @@ async function finishRename() {
     return term.focus();
   }
   // The tmux client stays attached through a rename, so there is no need to reconnect.
-  if (await attempt(() => post(`/api/terminal/sessions/${from}/rename`, { to }))) {
+  if (await attempt(() => post(termApi(`/api/terminal/sessions/${from}/rename`), { to }))) {
     if (current.value === from) current.value = to;
     await loadSessions();
   }
@@ -340,7 +351,7 @@ async function openText() {
   textDialog.value.showModal();
   textLoading.value = true;
   if (tmux.value && current.value) {
-    const result = await getJson(`/api/terminal/sessions/${current.value}/capture`).catch((err) => ({ text: `Could not read the session: ${err.message}` }));
+    const result = await getJson(termApi(`/api/terminal/sessions/${current.value}/capture`)).catch((err) => ({ text: `Could not read the session: ${err.message}` }));
     text.value = result.text;
   } else {
     const buffer = term.buffer.active;
@@ -545,7 +556,7 @@ onUnmounted(() => {
       </p>
 
       <div class="tools">
-        <button type="button" class="btn small claude-btn" :title="tmux ? `New session running Claude Code (${ALT}+Shift+C)` : `Run Claude Code (${ALT}+Shift+C)`" @click="startClaude">
+        <button v-if="claude" type="button" class="btn small claude-btn" :title="tmux ? `New session running Claude Code (${ALT}+Shift+C)` : `Run Claude Code (${ALT}+Shift+C)`" @click="startClaude">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/></svg>
           Claude
         </button>
@@ -627,7 +638,7 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
-.terminal-page { display: flex; flex-direction: column; gap: 8px; height: calc(100vh - 150px); min-height: 320px; }
+.terminal-page { display: flex; flex-direction: column; gap: 8px; height: calc(100vh - var(--nav-space) - 40px); min-height: 320px; }
 .terminal-page.full {
   position: fixed;
   inset: 0;
@@ -683,7 +694,7 @@ input.session { width: 140px; color: var(--text); outline: none; cursor: text; b
 
 .status { display: inline-flex; align-items: center; gap: 8px; margin: 0; }
 p.status { flex: 1; min-width: 160px; }
-.dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--line-strong); }
+.dot { position: static; flex: none; border: 0; width: 7px; height: 7px; border-radius: 50%; background: var(--line-strong); }
 .dot.on { background: var(--up); }
 
 /* The padding lives on the frame: the fit measures the terminal's parent, which must have none. */
@@ -693,8 +704,8 @@ p.status { flex: 1; min-width: 160px; }
   min-height: 0;
   padding: 10px 4px 6px 12px;
   border: 1px solid var(--line);
-  border-radius: 14px;
-  background: #161513;
+  border-radius: var(--r);
+  background: #181717;
   overflow: hidden;
 }
 .terminal { width: 100%; height: 100%; overflow: hidden; }
@@ -708,9 +719,9 @@ p.status { flex: 1; min-width: 160px; }
   place-content: center;
   justify-items: center;
   gap: 12px;
-  background: rgba(22, 21, 19, 0.72);
+  background: rgba(24, 23, 23, 0.72);
   backdrop-filter: blur(1px);
-  color: #ecebe6;
+  color: #f7f5f4;
 }
 .overlay p { margin: 0; font-size: 14px; }
 .flash {
@@ -718,10 +729,10 @@ p.status { flex: 1; min-width: 160px; }
   right: 14px;
   bottom: 12px;
   padding: 6px 10px;
-  border: 1px solid #3d3b37;
+  border: 1px solid #444342;
   border-radius: 8px;
-  background: #262522;
-  color: #ecebe6;
+  background: #232222;
+  color: #f7f5f4;
   font-size: 12.5px;
   pointer-events: none;
 }
@@ -738,7 +749,7 @@ p.status { flex: 1; min-width: 160px; }
   height: 38px;
   padding: 0 10px;
   border: 1px solid var(--line);
-  border-radius: 9px;
+  border-radius: var(--r-sm);
   background: var(--card);
   color: var(--text);
   font: 14px ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -752,7 +763,7 @@ p.status { flex: 1; min-width: 160px; }
   margin: 0;
   padding: 12px 14px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--r-sm);
   background: var(--bg);
   overflow: auto;
   font: 12.5px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MKD Control Room</title>
+<link rel="icon" href="/icon-192.png">
+<style>
+  :root { --bg: #161513; --card: #1d1c1a; --line: #2c2a27; --text: #ecebe6; --muted: #8f8b83; --accent: #7aa2ea; --down: #e26a5f; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
+  #stage { position: fixed; inset: 0; }
+  #stage canvas { display: block; }
+  #overlay { position: fixed; inset: 0; display: grid; place-items: center; padding: 16px; background: rgba(22,21,19,.75); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+  body.inside #overlay { display: none; }
+  .card { width: min(420px, 100%); background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 28px; }
+  .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
+  .brand img { width: 40px; height: 40px; border-radius: 10px; }
+  h1 { margin: 0; font-size: 26px; }
+  p { color: var(--muted); margin: 6px 0 18px; }
+  input { width: 100%; font: inherit; font-size: 17px; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+  input:focus { outline: 2px solid var(--accent); border-color: transparent; }
+  button { font: inherit; font-weight: 600; font-size: 17px; width: 100%; margin-top: 10px; padding: 13px; border-radius: 10px; border: 1px solid var(--line); background: #24231f; color: var(--text); cursor: pointer; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #0b1220; }
+  button:disabled { opacity: .5; }
+  .error { color: var(--down); min-height: 20px; font-size: 14px; }
+  .hidden { display: none !important; }
+  #back { position: fixed; top: 16px; right: 16px; width: auto; display: none; }
+  body.inside #back { display: block; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<button id="back">Back</button>
+<div id="overlay">
+  <div class="card">
+    <div class="brand"><img src="/icon-192.png" alt=""><h1>MKD Control Room</h1></div>
+    <p>Your servers and apps, as a room you can stand in.</p>
+    <form id="login" class="hidden">
+      <input id="pw" type="password" placeholder="Dashboard password" autocomplete="current-password">
+      <button class="primary" type="submit">Sign in</button>
+    </form>
+    <div id="ready" class="hidden">
+      <button class="primary" id="enter">Enter VR</button>
+      <button id="preview">Preview here</button>
+    </div>
+    <p class="error" id="err"></p>
+  </div>
+</div>
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
+<script type="module">
+const $ = (id) => document.getElementById(id);
+let room = null;
+async function load() {
+  if (!room) { room = await import('./app.js'); await room.start(); }
+  return room;
+}
+async function boot() {
+  const s = await fetch('/api/session').then((r) => r.json()).catch(() => ({}));
+  if (s.authed || s.enabled === false) {
+    $('ready').classList.remove('hidden');
+    $('login').classList.add('hidden');
+    const xr = navigator.xr && await navigator.xr.isSessionSupported('immersive-vr').catch(() => false);
+    $('enter').disabled = !xr;
+    if (!xr) $('err').textContent = 'No VR headset here: open this page in the Quest browser, or preview it.';
+    load().catch((e) => { $('err').textContent = e.message; });
+  } else {
+    $('login').classList.remove('hidden');
+  }
+}
+$('login').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const res = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Mkd': '1' }, body: JSON.stringify({ password: $('pw').value }) });
+  if (res.ok) { $('err').textContent = ''; boot(); } else $('err').textContent = (await res.json().catch(() => ({}))).error || 'Sign-in failed';
+});
+async function enter() {
+  try { const r = await load(); await r.enterVR(); document.body.classList.add('inside'); } catch (e) { $('err').textContent = e.message; }
+}
+$('enter').addEventListener('click', (e) => { e.stopPropagation(); enter(); });
+// Opened from the Quest app: a click anywhere on the ready screen enters VR.
+$('overlay').addEventListener('click', (e) => {
+  if (!$('ready').classList.contains('hidden') && !e.target.closest('button,input,form')) enter();
+});
+$('preview').addEventListener('click', async () => { await load(); document.body.classList.add('inside'); });
+$('back').addEventListener('click', () => document.body.classList.remove('inside'));
+window.addEventListener('mkd-xr-end', () => document.body.classList.remove('inside'));
+window.addEventListener('mkd-signed-out', () => location.reload());
+boot();
+</script>
+</body>
+</html>

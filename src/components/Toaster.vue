@@ -38,7 +38,7 @@ import { dismiss, toasts } from '../toast.js';
   gap: 10px;
   padding: 10px 14px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--r);
   background: var(--menu);
   box-shadow: var(--shadow);
   color: var(--text);

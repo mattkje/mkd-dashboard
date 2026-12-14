@@ -10,6 +10,8 @@ Control panel for the home lab, reachable from any of your devices over Tailscal
 - **Files**: browse, filter and search, preview images, video, audio and PDFs, edit text files, upload (drag and drop), download files or folders as .zip, select several to move, zip or delete.
 - **Camera (mkd-cam)**: the camera's own dashboard, reverse-proxied so it's reachable anywhere this dashboard is — and over HTTPS, so its push-to-talk mic works. Appears as **mkd-cam** in the server dropdown. Set `CAMERA_WEB` to enable it.
 - **Terminal**: shells in the browser. With tmux on the server they are named sessions that keep running when you close the tab or lose the connection; switch between them with tabs, rename one with a double-click. A Claude button opens a new session running Claude Code. Copy by dragging (it copies on release), paste with the button or Ctrl+Shift+V, or open the whole history as text to select from (handy on phones). Text size, full screen and keyboard shortcuts are in the toolbar. On phones a key bar adds Esc, Tab, Ctrl, ^C, arrows and Paste.
+- **Deploy** (other servers): builds of your Gitea projects. Shows the version running on the server next to Gitea's tags and branches, deploys any of them (a release asset if the tag has one, otherwise built from source on this machine), and rolls back to any archived build. A failed health check puts the previous build back. See [Deploying builds](#deploying-builds).
+- **Caddyfile editor**: on a server whose apps include Caddy (`"service": "caddy"`), clicking the Caddy card opens `/etc/caddy/Caddyfile` for editing. Saving checks it with `caddy validate` first and keeps the previous file as `Caddyfile.bak`; tick *Restart Caddy on save* to apply it right away.
 - **Alerts**: a push via ntfy and/or Telegram when an app is down for 2 minutes, a container stops on its own, a disk passes 90% or security updates appear, and when things recover.
 
 It works as an app on your phone: open it in Safari or Chrome and choose *Add to Home Screen*. It follows the system light/dark setting, or pick one with the theme button.
@@ -152,6 +154,8 @@ An app counts as "up" if it returns any HTTP response (including 401 or a redire
 | `CHECK_TIMEOUT_MS` | `4000` |
 | `FILES_ROOT` | `/` (the file browser can't leave this folder) |
 | `CAMERA_WEB` | unset (camera entry hidden). The camera's URL with Basic Auth, e.g. `http://admin:pass@192.168.1.62`. Reverse-proxied at `/cam-ui/` and added to the server dropdown as `mkd-cam` |
+| `CECIL_URL` | unset. Cecil's web address on the Pi, e.g. `http://192.168.1.174:8080`. With `CECIL_PASSWORD`, the Cecil panel on the Apps page shows the Pi's VPN and download queue (the virus-scan half needs no settings) |
+| `CECIL_PASSWORD` | unset. Cecil's admin password, for that panel. A wrong one is tried once, then not again for 10 minutes, so Cecil's login lockout never trips |
 | `CAMERA_NAME` | `mkd-cam`. The dropdown label for the camera |
 | `STATE_DIRECTORY` | `./.state` (set by systemd to `/var/lib/mkd-dashboard`; holds login sessions and 24 hours of history) |
 | `NTFY_URL`, `NTFY_TOKEN` | unset (ntfy alerts off) |
@@ -160,6 +164,9 @@ An app counts as "up" if it returns any HTTP response (including 401 or a redire
 | `SYSTEMCTL`, `JOURNALCTL`, `HELPER` | real tools; development fakes in `dev/` |
 | `AGENT_TOKEN`, `AGENT_ALLOW` | unset. Set by `install.sh --agent`: the token the main dashboard must send, and the client addresses allowed to connect. See [Other servers](#other-servers-agents) |
 | `SERVERS_FILE` | `./servers.json` (the other servers this dashboard controls) |
+| `DEPLOY_FILE` | `./deploy.json` (projects to deploy, or on an agent where they are installed). See [Deploying builds](#deploying-builds) |
+| `GITEA_URL`, `GITEA_TOKEN` | unset. The Gitea the Deploy page reads, e.g. `http://gitea-host:3000`; a token (read access) only for private repos |
+| `CADDYFILE` | `/etc/caddy/Caddyfile` (shown in the editor; saving always goes to this path through the helper) |
 | `POWER_ZONE` | `NO1`. Price area for the Power page: `NO1` Oslo, `NO2` Kristiansand, `NO3` Trondheim, `NO4` Tromsø (no VAT), `NO5` Bergen |
 | `POWER_EXTRA_WATTS` | `6`. Added to the measured CPU and RAM power for the rest of the machine (board, disks, power supply), which isn't measured |
 | `POWER_GRID_NOK_PER_KWH` | `0`. Network fee per kWh including VAT, from your grid company; without it, costs are the spot price plus VAT |
@@ -167,7 +174,9 @@ An app counts as "up" if it returns any HTTP response (including 401 or a redire
 
 ## Other servers (agents)
 
-The same checkout can run on your other machines as an **agent**: no web pages and no login, just the API behind the System, Apps (services), Updates and Files pages. Pick a server in the menu next to the title and those pages show that machine. Terminal, Docker, Power and alerts stay with the main dashboard, which also alerts when an agent stops answering.
+The same checkout can run on your other machines as an **agent**: no web pages and no login, just the API behind the System, Apps (services), Updates and Files pages. Pick a server in the menu next to the title and those pages show that machine. Docker, Power and alerts stay with the main dashboard, which also alerts when an agent stops answering.
+
+**Terminal on another server**: add `"ssh": "<host>"` to its `servers.json` entry, naming a host from the main dashboard user's `~/.ssh/config` that logs in with a key (no password, host key already accepted). The Terminal tab then appears for that server; its shells run through ssh from the main dashboard, in tmux on the other machine (`sudo apt install tmux` there to keep sessions).
 
 Nothing stays connected between the machines: each request for a remote page is passed on to its agent (over Tailscale or the LAN), and the monitor asks every agent for its status once every 5 minutes.
 
@@ -189,6 +198,38 @@ The agent gets a random `AGENT_TOKEN` in its `/etc/mkd-dashboard.env` and its ow
 ```
 
 Over Tailscale the connection is encrypted. Over a LAN it is plain HTTP, so anyone on that network who can watch traffic could see the token; put the machine on your tailnet if that matters. The agent only answers the routes in `server/agent.js`; root actions go through the same sudo rules and helper as the main dashboard.
+
+## Deploying builds
+
+The **Deploy** tab of another server deploys Gitea projects to it. Both machines have a `deploy.json` (not in git): on the main dashboard it lists the projects and how to build them (see `deploy.example.json`), on the agent where each one is installed. Set `GITEA_URL` on the main dashboard.
+
+Main dashboard:
+
+| Field | Meaning |
+|---|---|
+| `id`, `name`, `icon` | Project id (same as on the agent), title and icon |
+| `server` | The `servers.json` id it is deployed to |
+| `repo` | `owner/repo` in Gitea |
+| `type` | `static` for a website (the build folder is sent as a .tar.gz); otherwise a jar |
+| `build` | Commands run in a fresh clone of the tag or branch, e.g. `[["npm", "ci"], ["npm", "run", "build"]]` |
+| `env` | Extra environment for the build, e.g. `{ "JAVA_HOME": "/path/to/jdk-21" }` |
+| `artifact` | The jar (`build/libs/*.jar`, `-plain.jar` ignored) or the site folder (`dist`) |
+| `assetPattern` | A release asset matching this is used instead of building, e.g. `\\.jar$` |
+| `version` | Where a branch's version is read: `{ "file": "gradle.properties", "pattern": "currentVersion=(.+)" }`. Default: `version` in `package.json` |
+
+Agent:
+
+```json
+[
+  { "id": "mkd-core", "type": "jar", "target": "/var/opt/mkd/mkd-core.jar", "versionFile": "/var/opt/mkd/mkd-core-version",
+    "archiveDir": "/var/opt/mkd/archive", "archivePrefix": "mkd-", "service": "shelstad",
+    "healthUrl": "http://127.0.0.1:8443/api/actuator/health", "healthTimeout": 240 },
+  { "id": "mkd-gui", "type": "static", "target": "/var/www/html", "versionFile": "/var/opt/mkd/mkd-gui-version",
+    "archiveDir": "/var/opt/mkd/archive/mkd-gui", "archivePrefix": "mkd-gui-", "exclude": ["data"], "keep": 5 }
+]
+```
+
+A deploy archives what runs now (`<archivePrefix><version>.jar` or `.tar.gz` in `archiveDir`), puts the new build in place (a jar is swapped atomically; a site is unpacked over the old one, leaving `exclude` alone), restarts `service` and waits for `healthUrl` (or for the unit to be active). If that fails, the archived build goes back. Rolling back installs an archived build the same way. `keep` limits the number of archives (default: keep all). The agent's user must be able to write `target`, `versionFile` and `archiveDir`, and `service` must be an app's service in its `apps.json` (so `install.sh` allows restarting it).
 
 ## Private apps on other servers
 

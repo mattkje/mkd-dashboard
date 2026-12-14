@@ -44,6 +44,7 @@ async function readJson(req, limit = 4096) {
 function childEnv(extra = {}) {
   const env = { ...process.env, ...extra };
   delete env.ADMIN_PASSWORD;
+  delete env.CECIL_PASSWORD;
   return env;
 }
 

@@ -9,6 +9,7 @@ import Sparkline from '../components/Sparkline.vue';
 import { getJson, post } from '../api.js';
 import { bytes, dateTime, duration, percent } from '../format.js';
 import { openLogs, serverPath, state } from '../store.js';
+import { fallback, serverPicture } from '../pictures.js';
 import { attempt, toast } from '../toast.js';
 
 const STATS_MS = 5000;
@@ -144,6 +145,42 @@ async function copyAddress(address) {
   }
 }
 
+// Failed services: retry (in the background; stats() shows how it went) or clear the failed state.
+const unitBusy = ref('');
+async function unitAction(u, action) {
+  unitBusy.value = u.unit;
+  const done = action === 'retry' ? `Retrying ${u.unit}` : `${u.unit} cleared`;
+  await attempt(() => post(`/api/system/units/${encodeURIComponent(u.unit)}/${action}`), done);
+  unitBusy.value = '';
+  loadStats();
+}
+
+function retryText(u) {
+  const r = u.retry;
+  if (!r) return '';
+  if (r.running) return 'Starting it again and watching whether it stays up…';
+  const autos = r.attempts.filter((a) => a.by === 'auto');
+  const last = r.attempts.at(-1);
+  const why = last?.error ? ` (${last.error})` : '';
+  if (!r.attempts.length) return 'It will be retried automatically within a minute.';
+  const tried = `Retried ${r.attempts.length === 1 ? 'once' : `${r.attempts.length} times`}${autos.length === r.attempts.length ? ' automatically' : ''}, last at ${dateTime(last.at)}; it failed again${why}.`;
+  if (r.next) return `${tried} One more automatic try ${r.next > Date.now() ? `around ${dateTime(r.next)}` : 'shortly'}.`;
+  return `${tried} No more automatic retries: it needs a fix.`;
+}
+
+// Hints mark commands and settings with `backticks`.
+const escapeHtml = (t) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const codeText = (t) => escapeHtml(t).replace(/`([^`]+)`/g, '<code>$1</code>');
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    toast('Copied');
+  } catch {
+    toast('Could not copy', 'error');
+  }
+}
+
 async function loadProcesses() {
   procs.value = await getJson('/api/system/processes', { sort: procSort.value }).catch((err) => ({
     error: /^404|not found/i.test(err.message) ? `${OUTDATED_HINT}: its dashboard is older than this one.` : err.message,
@@ -204,6 +241,7 @@ onUnmounted(() => {
     <section v-if="stats" class="panel controls">
       <header class="host-head">
         <div class="host-id">
+          <span class="host-pic"><img :src="serverPicture(state.servers.find((s) => s.id === state.server))" alt="" @error="fallback"></span>
           <span class="host-dot" :class="{ warn: stats.rebootRequired || stats.failedUnits?.length }"></span>
           <div>
             <p class="host">{{ stats.hostname }}</p>
@@ -346,14 +384,45 @@ onUnmounted(() => {
           <h3>Failed services</h3>
           <ul class="failed">
             <li v-for="u in stats.failedUnits" :key="u.unit">
-              <i></i>
-              <div>
-                <strong>{{ u.unit }}</strong>
-                <span class="muted small">{{ u.description }}</span>
+              <div class="failed-head">
+                <i></i>
+                <div>
+                  <strong>{{ u.unit }}</strong>
+                  <span class="muted small">{{ u.description }}<template v-if="u.failedAt"> · failed {{ dateTime(u.failedAt) }}<template v-if="u.atBoot">, at boot</template></template></span>
+                </div>
+                <div class="failed-actions">
+                  <button type="button" class="btn small" :disabled="u.retry?.running || unitBusy === u.unit" @click="unitAction(u, 'retry')">
+                    {{ u.retry?.running ? 'Retrying…' : 'Retry' }}
+                  </button>
+                  <ConfirmButton class="small" label="Dismiss" confirm="Clear without starting?" :disabled="u.retry?.running" @confirm="unitAction(u, 'reset')" />
+                </div>
               </div>
+              <template v-if="'reason' in u">
+                <p v-if="u.reason" class="reason">{{ u.reason }}</p>
+                <p class="muted small">{{ retryText(u) }}</p>
+                <ul v-if="u.hints.length" class="hints">
+                  <li v-for="h in u.hints" :key="h" v-html="codeText(h)"></li>
+                </ul>
+                <div v-if="u.fix" class="fix">
+                  <p class="small">
+                    <strong>Suggested fix.</strong> Run <code>{{ u.fix.command }}</code>, add these lines between the comments at the top, save, then press Retry:
+                  </p>
+                  <div class="fix-code">
+                    <pre>{{ u.fix.text }}</pre>
+                    <button type="button" class="btn small" @click="copyText(u.fix.text)">Copy</button>
+                  </div>
+                </div>
+                <details v-if="u.log" class="unit-log">
+                  <summary class="small">Last log lines</summary>
+                  <pre>{{ u.log }}</pre>
+                </details>
+                <p class="muted small">
+                  More: <code>systemctl status {{ u.unit }}</code> · <code>journalctl -u {{ u.unit }} -b -e</code><template v-if="u.command"> · runs <code>{{ u.command }}</code></template>
+                </p>
+              </template>
             </li>
           </ul>
-          <p class="muted small hint">Look in the system journal for why, or run <code>systemctl status &lt;name&gt;</code>.</p>
+          <p v-if="!('reason' in stats.failedUnits[0])" class="muted small hint">{{ OUTDATED_HINT }} to get automatic retries and the reason each one failed.</p>
         </section>
 
         <!-- Alerts are sent by this dashboard, for every server; agents have none of their own. -->
@@ -387,6 +456,8 @@ onUnmounted(() => {
 <style scoped>
 .system { display: grid; gap: 16px; }
 .host-head { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.host-pic { position: relative; flex: none; width: 96px; height: 64px; margin-right: 6px; }
+.host-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .host-head p { margin: 0; }
 .host-id { display: flex; gap: 12px; align-items: flex-start; min-width: 0; }
 .host-dot { flex: none; width: 10px; height: 10px; margin-top: 10px; border-radius: 50%; background: var(--up); box-shadow: 0 0 0 4px color-mix(in srgb, var(--up) 18%, transparent); }
@@ -431,11 +502,24 @@ onUnmounted(() => {
 .proc-name strong { margin-right: 6px; font-weight: 550; }
 .procs .end { width: 1px; text-align: right; }
 .procs .end :deep(.btn) { height: 26px; }
-.failed { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
-.failed li { display: flex; gap: 10px; align-items: baseline; }
-.failed li div { display: grid; min-width: 0; }
+.failed { display: grid; gap: 18px; margin: 0; padding: 0; list-style: none; }
+.failed > li { display: grid; gap: 8px; min-width: 0; }
+.failed > li + li { padding-top: 16px; border-top: 1px solid var(--line); }
+.failed-head { display: flex; gap: 10px; align-items: baseline; }
+.failed-head > div:not(.failed-actions) { display: grid; flex: 1; min-width: 0; }
+.failed-actions { display: flex; flex: none; gap: 6px; align-self: center; }
 .failed strong { overflow: hidden; font-size: 14px; font-weight: 550; text-overflow: ellipsis; white-space: nowrap; }
 .failed i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--down); }
+.failed p { margin: 0; }
+.reason { font-size: 14px; }
+.hints { display: grid; gap: 4px; margin: 0; padding-left: 18px; font-size: 13px; }
+.fix { display: grid; gap: 6px; }
+.fix-code { display: flex; gap: 8px; align-items: flex-start; }
+.failed pre { flex: 1; min-width: 0; margin: 0; padding: 8px 10px; overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; font-size: 12px; line-height: 1.5; }
+.unit-log summary { cursor: pointer; }
+.unit-log pre { margin-top: 6px; max-height: 240px; }
+.failed code { overflow-wrap: anywhere; }
+@media (max-width: 560px) { .failed-head { flex-wrap: wrap; } .failed-actions { width: 100%; padding-left: 18px; } }
 .hint { margin: 12px 0 0; }
 .sub { text-transform: none; letter-spacing: 0; font-weight: 500; }
 .meters { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 22px 28px; }

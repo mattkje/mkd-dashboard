@@ -281,7 +281,7 @@ watch(filter, (q) => { if (!q) results.value = null; });
     <EmptyState v-if="error" error title="Can’t open this folder" :text="error">
       <button type="button" class="btn small" @click="go(listing?.home || '/')">Go home</button>
     </EmptyState>
-    <div v-else-if="!listing" class="skeleton" style="height: 420px; border-radius: 16px"></div>
+    <div v-else-if="!listing" class="skeleton" style="height: 420px; border-radius: var(--r)"></div>
 
     <div v-else class="list" :class="{ loading }">
       <div v-if="rows.length" class="row head small muted">
@@ -332,7 +332,7 @@ watch(filter, (q) => { if (!q) results.value = null; });
 </template>
 
 <style scoped>
-.files { min-height: 60vh; border-radius: 16px; }
+.files { min-height: 60vh; border-radius: var(--r); }
 .files.dragging .list { outline: 2px dashed var(--muted); outline-offset: 4px; }
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 .crumbs { display: flex; flex-wrap: wrap; align-items: center; min-width: 0; font-size: 14px; }
@@ -355,7 +355,7 @@ watch(filter, (q) => { if (!q) results.value = null; });
   margin-bottom: 12px;
   padding: 8px 12px;
   border: 1px solid var(--line-strong);
-  border-radius: 12px;
+  border-radius: var(--r);
   background: var(--menu);
   box-shadow: var(--shadow);
 }
@@ -363,7 +363,7 @@ watch(filter, (q) => { if (!q) results.value = null; });
 .move { display: flex; flex: 1; gap: 6px; min-width: 240px; }
 .move .input { flex: 1; }
 .uploads { margin: 0 0 12px; padding: 0; list-style: none; }
-.list { border: 1px solid var(--line); border-radius: 16px; background: var(--card); overflow: hidden; transition: opacity 0.15s; }
+.list { border: 1px solid var(--line); border-radius: var(--r); background: var(--card); overflow: hidden; transition: opacity 0.15s; }
 .list.loading { opacity: 0.6; }
 .row {
   display: grid;

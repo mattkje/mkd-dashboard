@@ -6,7 +6,8 @@ import { toast } from '../toast.js';
 // Live output of the current maintenance job (apt, docker update). Call poll() after starting one.
 // Emits running (true/false) on every poll, and done when a job it watched finishes.
 // hideFinished: show a finished job only if it was started from this page.
-defineProps({ hideFinished: Boolean });
+// url: where the job is read (the Deploy page has its own job).
+const props = defineProps({ hideFinished: Boolean, url: { type: String, default: '/api/job' } });
 const emit = defineEmits(['done', 'running']);
 
 const POLL_MS = 1000;
@@ -23,7 +24,7 @@ async function poll(fresh = false) {
   clearTimeout(timer);
   try {
     const offset = fresh ? 0 : job.value?.offset || 0;
-    const next = (await getJson('/api/job', { offset })).job;
+    const next = (await getJson(props.url, { offset })).job;
     if (!next) return;
     emit('running', !next.done);
     const same = !fresh && next.id === job.value?.id;

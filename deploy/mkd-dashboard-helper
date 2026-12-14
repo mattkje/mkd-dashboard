@@ -34,8 +34,37 @@ case "${1:-}" in
     journalctl --vacuum-time=14d
     df -h / | tail -1 | awk '{print "Free after: " $4}'
     ;;
+  # A new /etc/caddy/Caddyfile on stdin. Only installed if `caddy validate` accepts it; the
+  # previous file is kept as Caddyfile.bak. Reloading or restarting Caddy is a separate step.
+  caddy-write)
+    has caddy || { echo "caddy is not installed" >&2; exit 1; }
+    target=/etc/caddy/Caddyfile
+    tmp="$(mktemp /etc/caddy/.Caddyfile.XXXXXX)"
+    trap 'rm -f "$tmp"' EXIT
+    head -c 524288 > "$tmp"
+    [ -s "$tmp" ] || { echo "empty Caddyfile" >&2; exit 1; }
+    chmod 0644 "$tmp"
+    # Formatting warnings are fine; only a config caddy can't load is refused.
+    if ! out="$(caddy validate --adapter caddyfile --config "$tmp" 2>&1)"; then
+      echo "$out" | grep -v -E '^\{"level":"(info|warn)"' | tail -n 20 >&2
+      exit 1
+    fi
+    [ -f "$target" ] && cp -p "$target" "$target.bak"
+    mv "$tmp" "$target"
+    trap - EXIT
+    echo "Caddyfile is valid and saved (previous version: $target.bak)"
+    ;;
+  # A unit that is failed right now (the dashboard's Failed services panel): clear the failed
+  # state and start it again, or only clear it. The name is checked; nothing else is accepted.
+  unit-retry|unit-reset)
+    unit="${2:-}"
+    [[ "$unit" =~ ^[A-Za-z0-9][A-Za-z0-9@._:-]*\.(service|socket|timer|mount|path)$ ]] || { echo "bad unit name" >&2; exit 2; }
+    systemctl is-failed --quiet -- "$unit" || { echo "$unit is not failed" >&2; exit 1; }
+    systemctl reset-failed -- "$unit"
+    if [ "$1" = unit-retry ]; then systemctl restart --no-block -- "$unit"; fi
+    ;;
   *)
-    echo "usage: $0 updates-refresh|updates-install|snap-refresh|flatpak-update|firmware-update|dashboard-restart|reboot|poweroff|reboot-schedule|shutdown-cancel|cleanup" >&2
+    echo "usage: $0 updates-refresh|updates-install|snap-refresh|flatpak-update|firmware-update|dashboard-restart|reboot|poweroff|reboot-schedule|shutdown-cancel|cleanup|caddy-write|unit-retry <unit>|unit-reset <unit>" >&2
     exit 2
     ;;
 esac

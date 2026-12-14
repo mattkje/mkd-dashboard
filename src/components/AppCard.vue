@@ -3,13 +3,14 @@ import { computed, ref, watch } from 'vue';
 import ServiceMenu from './ServiceMenu.vue';
 import { appUrl, colorFor, iconSrc } from '../apps.js';
 import { percent } from '../format.js';
-import { state } from '../store.js';
+import { isCaddy, openCaddy, state } from '../store.js';
 
 // history: { uptime, downs, buckets } over 24 hours. editing: tile is edited, not opened.
 const props = defineProps({ app: Object, history: Object, editing: Boolean });
 const emit = defineEmits(['edit']);
 
 const url = computed(() => appUrl(props.app));
+const caddy = computed(() => isCaddy(props.app));
 const icon = computed(() => iconSrc(props.app.icon));
 const status = computed(() => (props.editing ? null : state.status[props.app.id]));
 // Disabled service: shown greyed out, not as a fault.
@@ -41,7 +42,7 @@ function toggleMenu() {
 </script>
 
 <template>
-  <div class="app" :class="{ down: status && !status.up && !off, off, open, 'has-service': hasService && !editing, editing }">
+  <div class="app" :class="{ caddy, down: status && !status.up && !off, off, open, 'has-service': hasService && !editing, editing }">
     <!-- The link covers the whole tile; the service menu button sits above it. -->
     <button
       v-if="editing"
@@ -49,6 +50,14 @@ function toggleMenu() {
       class="app-link"
       :aria-label="`Edit ${app.name}`"
       @click="emit('edit')"
+    ></button>
+    <button
+      v-else-if="caddy"
+      type="button"
+      class="app-link"
+      title="Edit the Caddyfile"
+      :aria-label="`Edit the Caddyfile of ${app.name}`"
+      @click="openCaddy"
     ></button>
     <a
       v-else
@@ -94,6 +103,7 @@ function toggleMenu() {
 .uptime i.partial { background: var(--warn); }
 .uptime i.down { background: var(--down); }
 .editing { cursor: grab; border-style: dashed; }
+.caddy .app-link { border: 0; background: none; cursor: pointer; }
 .editing .app-link { border: 0; background: none; cursor: inherit; }
 .edit-badge {
   position: absolute;

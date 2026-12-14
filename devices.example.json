@@ -1,0 +1,18 @@
+[
+  {
+    "serial": "hardware serial (adb shell getprop ro.serialno)",
+    "name": "Shown name",
+    "image": "/devices/picture.png (put it in public/devices/)",
+    "address": "ip:5555 to reconnect wireless adb to (optional)"
+  },
+  {
+    "id": "short-id",
+    "kind": "ssh",
+    "name": "Jailbroken Apple TV (or any ssh device)",
+    "image": "/devices/picture.png",
+    "ssh": [
+      "server-on-its-network",
+      "appletv-alias-there"
+    ]
+  }
+]

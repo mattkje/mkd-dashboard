@@ -19,8 +19,8 @@
   border: 0;
   background: transparent;
   width: 100%;
-  /* fill the area under the top nav (nav is ~38px tall + 28px margin) down to the viewport */
-  height: calc(100vh - 110px);
+  /* fill the page down to the viewport (minus the space the navigation takes) */
+  height: calc(100vh - var(--nav-space));
   min-height: 520px;
 }
 </style>

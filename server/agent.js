@@ -11,7 +11,8 @@ const ALLOW = (process.env.AGENT_ALLOW || '').split(',').map((s) => s.trim()).fi
 
 const enabled = Boolean(TOKEN);
 
-// What the main dashboard's System, Apps (services), Updates and Files pages use.
+// What the main dashboard's System, Apps (services), Updates and Files pages use, the Caddyfile
+// editor, and installing builds the main dashboard sends (server/deploy.js).
 const ROUTES = [
   /^\/api\/config$/,
   /^\/api\/status$/,
@@ -21,9 +22,12 @@ const ROUTES = [
   /^\/api\/system\/power\/[\w-]+$/,
   /^\/api\/system\/(processes|journal)$/,
   /^\/api\/system\/processes\/\d+\/kill$/,
+  /^\/api\/system\/units\/[\w@.:-]+\/(retry|reset)$/,
   /^\/api\/updates(\/[\w-]+)?$/,
   /^\/api\/job$/,
   /^\/api\/files(\/\w+)?$/,
+  /^\/api\/caddy$/,
+  /^\/api\/deploy(\/[\w-]+\/(install|rollback))?$/,
 ];
 
 const digest = (value) => crypto.createHash('sha256').update(String(value)).digest();

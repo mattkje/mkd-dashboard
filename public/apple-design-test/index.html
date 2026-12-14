@@ -1,0 +1,1055 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<title>MKD — Apple design test</title>
+<link rel="icon" href="/logo.svg">
+<style>
+/* An experiment: the dashboard as Apple might have drawn it. Fake data, no API calls. */
+:root {
+  --bg: #f2f2f7;
+  --bg-elev: #ffffff;
+  --group: #ffffff;
+  --sidebar: rgba(236, 236, 241, 0.72);
+  --bar: rgba(249, 249, 251, 0.78);
+  --label: #000000;
+  --label2: rgba(60, 60, 67, 0.6);
+  --label3: rgba(60, 60, 67, 0.3);
+  --sep: rgba(60, 60, 67, 0.18);
+  --fill: rgba(120, 120, 128, 0.12);
+  --fill2: rgba(120, 120, 128, 0.2);
+  --blue: #007aff;
+  --green: #34c759;
+  --orange: #ff9500;
+  --red: #ff3b30;
+  --yellow: #ffcc00;
+  --purple: #af52de;
+  --teal: #30b0c7;
+  --indigo: #5856d6;
+  --pink: #ff2d55;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 16px rgba(0, 0, 0, 0.06);
+  --radius: 12px;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #000000;
+    --bg-elev: #1c1c1e;
+    --group: #1c1c1e;
+    --sidebar: rgba(30, 30, 32, 0.7);
+    --bar: rgba(22, 22, 24, 0.78);
+    --label: #ffffff;
+    --label2: rgba(235, 235, 245, 0.6);
+    --label3: rgba(235, 235, 245, 0.3);
+    --sep: rgba(84, 84, 88, 0.6);
+    --fill: rgba(118, 118, 128, 0.24);
+    --fill2: rgba(118, 118, 128, 0.32);
+    --blue: #0a84ff;
+    --green: #30d158;
+    --orange: #ff9f0a;
+    --red: #ff453a;
+    --yellow: #ffd60a;
+    --purple: #bf5af2;
+    --teal: #40c8e0;
+    --indigo: #5e5ce6;
+    --pink: #ff375f;
+    --shadow: none;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--label);
+  font: 15px/1.35 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Inter", system-ui, sans-serif;
+  letter-spacing: -0.01em;
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; color: inherit; }
+svg.i { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* ---------- Layout: sidebar on wide screens, tab bar on phones ---------- */
+.app { display: grid; grid-template-columns: 260px 1fr; min-height: 100vh; }
+.sidebar {
+  position: sticky; top: 0; height: 100vh;
+  display: flex; flex-direction: column; gap: 2px;
+  padding: 14px 10px;
+  background: var(--sidebar);
+  backdrop-filter: saturate(180%) blur(30px); -webkit-backdrop-filter: saturate(180%) blur(30px);
+  border-right: 0.5px solid var(--sep);
+}
+.server-pick {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  margin: 0 0 12px; padding: 8px 10px; border: 0; border-radius: 10px;
+  background: var(--fill); cursor: pointer; text-align: left;
+}
+.server-pick:hover { background: var(--fill2); }
+.avatar { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, #ff9f0a, #ff375f); color: #fff; font-weight: 700; font-size: 13px; }
+.server-pick b { display: block; font-size: 14px; font-weight: 600; }
+.server-pick small { color: var(--label2); font-size: 12px; }
+.server-pick .chev { margin-left: auto; color: var(--label2); }
+.side-label { margin: 14px 10px 4px; color: var(--label2); font-size: 11px; font-weight: 600; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 6px 8px; border: 0; border-radius: 8px; background: none;
+  font-size: 14px; text-align: left; cursor: pointer;
+}
+.nav-item:hover { background: var(--fill); }
+.nav-item.on { background: var(--blue); color: #fff; }
+.nav-item .glyph { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; color: #fff; font-size: 14px; }
+.nav-item.on .glyph { box-shadow: 0 0 0 1px rgba(255,255,255,.25); }
+.nav-item .count { margin-left: auto; color: var(--label2); font-size: 13px; }
+.nav-item.on .count { color: rgba(255,255,255,.85); }
+.side-foot { margin-top: auto; padding: 8px 10px; color: var(--label2); font-size: 12px; }
+
+main { min-width: 0; padding: 0 36px 80px; }
+.toolbar {
+  position: sticky; top: 0; z-index: 5;
+  display: flex; align-items: center; gap: 10px;
+  margin: 0 -36px; padding: 12px 36px;
+  background: var(--bar);
+  backdrop-filter: saturate(180%) blur(24px); -webkit-backdrop-filter: saturate(180%) blur(24px);
+  border-bottom: 0.5px solid transparent;
+  transition: border-color .2s;
+}
+.toolbar.scrolled { border-bottom-color: var(--sep); }
+.toolbar .small-title { font-weight: 600; opacity: 0; transition: opacity .2s; }
+.toolbar.scrolled .small-title { opacity: 1; }
+.toolbar .grow { flex: 1; }
+.search {
+  display: flex; align-items: center; gap: 6px; width: 220px; height: 30px; padding: 0 10px;
+  border-radius: 8px; background: var(--fill); color: var(--label2); font-size: 14px;
+}
+.search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: var(--label); font: inherit; }
+.tool-btn { display: grid; place-items: center; width: 30px; height: 30px; border: 0; border-radius: 8px; background: none; color: var(--blue); font-size: 18px; cursor: pointer; }
+.tool-btn:hover { background: var(--fill); }
+.large-title { margin: 6px 0 4px; font-size: 34px; font-weight: 700; letter-spacing: 0.01em; }
+.subtitle { margin: 0 0 24px; color: var(--label2); font-size: 15px; }
+
+/* ---------- Building blocks ---------- */
+.section-head { display: flex; align-items: baseline; justify-content: space-between; margin: 30px 16px 7px; }
+.section-head h2 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: 0.01em; }
+.section-head a, .link { color: var(--blue); font-size: 15px; text-decoration: none; cursor: pointer; background: none; border: 0; padding: 0; }
+.caption { margin: 22px 16px 6px; color: var(--label2); font-size: 13px; text-transform: uppercase; letter-spacing: 0.02em; }
+.footnote { margin: 6px 16px 0; color: var(--label2); font-size: 13px; }
+
+.group { overflow: hidden; border-radius: var(--radius); background: var(--group); box-shadow: var(--shadow); }
+.row {
+  position: relative; display: flex; align-items: center; gap: 12px;
+  min-height: 44px; padding: 8px 16px;
+}
+.row + .row::before { content: ""; position: absolute; top: 0; right: 0; left: var(--inset, 16px); height: 0.5px; background: var(--sep); }
+.row.tap { cursor: pointer; }
+.row.tap:hover { background: var(--fill); }
+.row .grow { flex: 1; min-width: 0; }
+.row .title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row .sub { color: var(--label2); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row .value { color: var(--label2); white-space: nowrap; }
+.row .chev { color: var(--label3); font-size: 14px; }
+.mono { font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace; font-size: 0.92em; }
+
+.sq { display: grid; flex: none; place-items: center; width: 29px; height: 29px; border-radius: 7px; color: #fff; font-size: 16px; }
+
+.toggle { position: relative; flex: none; width: 51px; height: 31px; border: 0; border-radius: 99px; background: var(--fill2); cursor: pointer; transition: background .25s; }
+.toggle::after { content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 3px 8px rgba(0,0,0,.15), 0 1px 1px rgba(0,0,0,.16); transition: transform .25s cubic-bezier(.3,.7,.4,1.2); }
+.toggle.on { background: var(--green); }
+.toggle.on::after { transform: translateX(20px); }
+
+.pill { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 30px; padding: 0 14px; border: 0; border-radius: 99px; background: var(--fill); color: var(--blue); font-size: 15px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.pill:hover { background: var(--fill2); }
+.pill.primary { background: var(--blue); color: #fff; }
+.pill.primary:hover { filter: brightness(1.08); }
+.pill.danger { color: var(--red); }
+.pill.big { height: 44px; padding: 0 22px; border-radius: 12px; font-size: 17px; }
+.pill:disabled { opacity: .45; cursor: default; }
+
+.seg { display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 2px; border-radius: 9px; background: var(--fill); }
+.seg button { height: 28px; padding: 0 14px; border: 0; border-radius: 7px; background: none; font-size: 13px; font-weight: 500; cursor: pointer; }
+.seg button.on { background: var(--bg-elev); box-shadow: 0 3px 8px rgba(0,0,0,.12), 0 3px 1px rgba(0,0,0,.04); }
+
+.badge { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 99px; background: var(--fill); color: var(--label2); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.badge.green { background: color-mix(in srgb, var(--green) 16%, transparent); color: var(--green); }
+.badge.orange { background: color-mix(in srgb, var(--orange) 18%, transparent); color: var(--orange); }
+.badge.red { background: color-mix(in srgb, var(--red) 16%, transparent); color: var(--red); }
+.badge.blue { background: color-mix(in srgb, var(--blue) 16%, transparent); color: var(--blue); }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); flex: none; }
+.dot.off { background: var(--label3); } .dot.down { background: var(--red); } .dot.warn { background: var(--orange); }
+
+/* ---------- Widgets ---------- */
+.widgets { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.widget { position: relative; display: flex; flex-direction: column; min-height: 158px; padding: 14px 16px; border-radius: 22px; background: var(--group); box-shadow: var(--shadow); overflow: hidden; }
+.widget .w-label { display: flex; align-items: center; gap: 6px; color: var(--label2); font-size: 13px; font-weight: 600; }
+.widget .w-big { margin-top: auto; font-size: 30px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.widget .w-big small { font-size: 15px; font-weight: 500; color: var(--label2); }
+.widget .w-sub { color: var(--label2); font-size: 13px; }
+.widget.status { background: linear-gradient(160deg, #34c759, #248a3d); color: #fff; }
+.widget.status .w-label, .widget.status .w-sub { color: rgba(255,255,255,.85); }
+.widget.status .check { margin-top: 8px; font-size: 34px; }
+.rings { display: flex; align-items: center; gap: 14px; margin-top: auto; }
+.rings svg { width: 86px; height: 86px; transform: rotate(-90deg); }
+.rings circle { fill: none; stroke-width: 10; stroke-linecap: round; }
+.ring-legend { display: grid; gap: 4px; font-size: 13px; }
+.ring-legend b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.ring-legend span { display: block; color: var(--label2); font-size: 11px; font-weight: 600; text-transform: uppercase; }
+
+/* ---------- App tiles ---------- */
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+.tile {
+  display: flex; align-items: center; gap: 12px; padding: 12px; border: 0; border-radius: 16px;
+  background: var(--group); box-shadow: var(--shadow); text-align: left; cursor: pointer;
+  transition: transform .15s, box-shadow .15s;
+}
+.tile:hover { transform: translateY(-1px); }
+.tile:active { transform: scale(.98); }
+.app-icon { position: relative; flex: none; width: 46px; height: 46px; border-radius: 11px; background: var(--fill); overflow: hidden; display: grid; place-items: center; font-weight: 700; color: #fff; }
+.app-icon img { width: 100%; height: 100%; object-fit: contain; }
+.app-icon.pad img { width: 72%; height: 72%; }
+.tile .t-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tile .t-sub { display: flex; align-items: center; gap: 6px; color: var(--label2); font-size: 13px; }
+.tile.off { opacity: .55; }
+.uptime { display: flex; gap: 1.5px; height: 14px; margin-top: 6px; }
+.uptime i { flex: 1; border-radius: 1.5px; background: var(--green); opacity: .8; }
+.uptime i.p { background: var(--orange); } .uptime i.d { background: var(--red); } .uptime i.n { background: var(--fill2); }
+
+/* ---------- Charts ---------- */
+.chart { display: block; width: 100%; height: 120px; }
+.chart .area { opacity: .18; }
+.chart .line { fill: none; stroke-width: 2; stroke-linejoin: round; }
+.chart-card { padding: 16px; }
+.chart-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 8px; }
+.chart-head b { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.chart-head span { color: var(--label2); font-size: 13px; }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.bars { display: flex; align-items: flex-end; gap: 3px; height: 130px; }
+.bars i { flex: 1; border-radius: 4px 4px 2px 2px; background: var(--fill2); }
+.bars i.now { background: var(--blue); }
+.bars-x { display: flex; justify-content: space-between; margin-top: 6px; color: var(--label2); font-size: 11px; }
+.meter { height: 6px; border-radius: 99px; background: var(--fill2); overflow: hidden; }
+.meter i { display: block; height: 100%; border-radius: inherit; background: var(--blue); }
+
+/* ---------- Software update ---------- */
+.su-hero { display: flex; align-items: center; gap: 18px; padding: 20px; }
+.su-hero .gear { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 15px; background: linear-gradient(160deg, #8e8e93, #48484a); color: #fff; font-size: 36px; }
+.su-hero h3 { margin: 0 0 2px; font-size: 17px; font-weight: 600; }
+.su-hero p { margin: 0; color: var(--label2); font-size: 13px; }
+
+/* ---------- Deploy ---------- */
+.proj { padding: 18px 18px 6px; }
+.proj-head { display: flex; align-items: center; gap: 14px; }
+.proj-head h3 { margin: 0; font-size: 17px; font-weight: 600; }
+.version { font-size: 28px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.proj .row { padding-left: 0; padding-right: 0; --inset: 0; }
+select.popup {
+  appearance: none; -webkit-appearance: none; height: 30px; padding: 0 30px 0 12px; border: 0; border-radius: 8px;
+  background: var(--fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='14' viewBox='0 0 10 14'%3E%3Cpath d='M1 5l4-4 4 4M1 9l4 4 4-4' fill='none' stroke='%23888' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 10px center;
+  color: var(--label); font: inherit; font-size: 14px; cursor: pointer;
+}
+
+/* ---------- Terminal ---------- */
+.window { overflow: hidden; border-radius: 12px; background: #1e1e1e; box-shadow: 0 0 0 0.5px rgba(0,0,0,.4), 0 20px 50px rgba(0,0,0,.25); color: #e6e6e6; }
+.window-bar { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 12px; background: linear-gradient(#3a3a3c, #2c2c2e); }
+.window-bar .tabs { display: flex; flex: 1; gap: 2px; margin-left: 12px; }
+.window-bar .tabs span { flex: 1; max-width: 180px; padding: 4px 10px; border-radius: 6px; color: rgba(255,255,255,.55); font-size: 12px; text-align: center; }
+.window-bar .tabs span.on { background: rgba(255,255,255,.1); color: #fff; }
+.term { height: 420px; margin: 0; padding: 12px 14px; overflow: auto; font: 13px/1.5 ui-monospace, "SF Mono", Menlo, monospace; white-space: pre-wrap; }
+.term .p { color: #5ac8fa; } .term .g { color: #30d158; } .term .m { color: #8e8e93; } .term .y { color: #ffd60a; }
+.cursor { display: inline-block; width: 8px; height: 15px; background: #e6e6e6; vertical-align: -2px; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+/* ---------- Sheets, popovers, toasts ---------- */
+.scrim { position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,.32); opacity: 0; pointer-events: none; transition: opacity .25s; }
+.scrim.open { opacity: 1; pointer-events: auto; }
+.sheet {
+  position: fixed; z-index: 41; left: 50%; top: 50%; width: min(460px, calc(100vw - 24px)); max-height: calc(100vh - 40px); overflow: auto;
+  border-radius: 14px; background: var(--bg); box-shadow: 0 30px 80px rgba(0,0,0,.35);
+  transform: translate(-50%, -46%) scale(.96); opacity: 0; pointer-events: none;
+  transition: transform .3s cubic-bezier(.2,.9,.3,1.1), opacity .2s;
+}
+.sheet.open { transform: translate(-50%, -50%); opacity: 1; pointer-events: auto; }
+.sheet-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; background: var(--bar); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+.sheet-head b { font-size: 17px; font-weight: 600; }
+.sheet-body { padding: 4px 16px 20px; }
+.sheet-hero { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px 0 18px; text-align: center; }
+.sheet-hero .app-icon { width: 76px; height: 76px; border-radius: 18px; font-size: 28px; }
+.sheet-hero h3 { margin: 4px 0 0; font-size: 22px; font-weight: 700; }
+.sheet-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 18px; }
+.action { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 4px; border: 0; border-radius: 12px; background: var(--group); color: var(--blue); font-size: 12px; font-weight: 500; cursor: pointer; }
+.action svg.i { font-size: 22px; }
+.action:hover { background: var(--fill2); }
+.action.red { color: var(--red); }
+.logbox { margin: 0; padding: 12px; border-radius: 12px; background: var(--group); color: var(--label2); font: 11.5px/1.5 ui-monospace, "SF Mono", Menlo, monospace; white-space: pre-wrap; max-height: 180px; overflow: auto; }
+
+.popover {
+  position: fixed; z-index: 50; min-width: 240px; padding: 5px; border-radius: 12px;
+  background: color-mix(in srgb, var(--bg-elev) 85%, transparent); backdrop-filter: blur(30px) saturate(180%); -webkit-backdrop-filter: blur(30px) saturate(180%);
+  box-shadow: 0 0 0 0.5px var(--sep), 0 12px 40px rgba(0,0,0,.25);
+  opacity: 0; transform: scale(.95); transform-origin: top left; pointer-events: none; transition: opacity .15s, transform .15s;
+}
+.popover.open { opacity: 1; transform: none; pointer-events: auto; }
+.popover button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 10px; border: 0; border-radius: 7px; background: none; text-align: left; cursor: pointer; font-size: 14px; }
+.popover button:hover { background: var(--blue); color: #fff; }
+.popover button:hover small { color: rgba(255,255,255,.8); }
+.popover small { display: block; color: var(--label2); font-size: 12px; }
+.popover .tick { margin-left: auto; color: var(--blue); }
+.popover button:hover .tick { color: #fff; }
+
+.toast {
+  position: fixed; z-index: 60; left: 50%; top: 18px; display: flex; align-items: center; gap: 10px;
+  padding: 10px 18px 10px 12px; border-radius: 99px; background: color-mix(in srgb, var(--bg-elev) 88%, transparent);
+  backdrop-filter: blur(30px); -webkit-backdrop-filter: blur(30px); box-shadow: 0 0 0 0.5px var(--sep), 0 10px 30px rgba(0,0,0,.2);
+  font-size: 14px; font-weight: 500; transform: translate(-50%, -90px); transition: transform .45s cubic-bezier(.2,.9,.3,1.15);
+}
+.toast.show { transform: translate(-50%, 0); }
+.toast .sq { width: 26px; height: 26px; border-radius: 50%; font-size: 14px; }
+
+.banner { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; padding: 12px 16px; border-radius: var(--radius); background: color-mix(in srgb, var(--blue) 10%, var(--group)); color: var(--label); font-size: 13px; }
+.banner b { font-weight: 600; }
+
+.tabbar { display: none; }
+.fade-in { animation: fadeIn .35s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* ---------- Phones: iOS layout ---------- */
+@media (max-width: 820px) {
+  .app { grid-template-columns: 1fr; }
+  .sidebar { display: none; }
+  main { padding: 0 16px calc(96px + env(safe-area-inset-bottom)); }
+  .toolbar { margin: 0 -16px; padding: 10px 16px; padding-top: calc(10px + env(safe-area-inset-top)); }
+  .search { display: none; }
+  .widgets { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .widget { min-height: 150px; border-radius: 20px; }
+  .rings svg { width: 64px; height: 64px; }
+  .ring-legend { font-size: 12px; }
+  .grid2 { grid-template-columns: 1fr; }
+  .tiles { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .tile { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .tile .app-icon { width: 40px; height: 40px; border-radius: 9px; }
+  .tile > div { width: 100%; }
+  .tabbar {
+    position: fixed; z-index: 30; right: 0; bottom: 0; left: 0;
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    padding: 6px 4px calc(4px + env(safe-area-inset-bottom));
+    background: var(--bar); backdrop-filter: saturate(180%) blur(24px); -webkit-backdrop-filter: saturate(180%) blur(24px);
+    border-top: 0.5px solid var(--sep);
+  }
+  .tabbar button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 2px 0; border: 0; background: none; color: var(--label2); font-size: 10px; font-weight: 500; cursor: pointer; }
+  .tabbar button svg.i { font-size: 25px; stroke-width: 1.7; }
+  .tabbar button.on { color: var(--blue); }
+  .sheet { top: auto; bottom: 0; left: 0; width: 100%; max-height: 92vh; border-radius: 14px 14px 0 0; transform: translateY(100%); padding-bottom: env(safe-area-inset-bottom); }
+  .sheet.open { transform: none; }
+  .term { height: 360px; font-size: 12px; }
+  .large-title { font-size: 32px; }
+  .su-hero { flex-wrap: wrap; }
+  .su-hero > div { flex: 1 1 0; min-width: 0; }
+  .su-hero .pill { flex: 1 1 100%; height: 44px; border-radius: 12px; font-size: 17px; }
+  .widget.status .w-big, .widget .w-big[style] { font-size: 19px !important; }
+}
+
+/* =====================================================================
+   macOS 27 Golden Gate layer: refined Liquid Glass. Edge-to-edge sidebar
+   with a darker tone and coloured symbols, solid shaded toolbar with
+   grouped glass controls, slightly squarer corners, deeper shadows,
+   menus without icons, and a transparency setting (--glass).
+   ===================================================================== */
+:root {
+  --glass: 0.62;                      /* 0 = clear … 1 = frosted; set by the Transparency slider */
+  --accent: #0a7aff;
+  --surface: 255, 255, 255;
+  --rim: rgba(255, 255, 255, 0.75);
+  --rim-dark: rgba(0, 0, 0, 0.07);
+  --spec: rgba(255, 255, 255, 0.9);
+  --side: rgba(226, 226, 232, 0.86);
+  --side-sel: rgba(0, 0, 0, 0.075);
+  --tb: linear-gradient(rgba(250, 250, 252, 0.92), rgba(240, 240, 244, 0.9));
+  --deep: 0 1px 1px rgba(0, 0, 0, 0.04), 0 6px 16px rgba(0, 0, 0, 0.07), 0 18px 40px rgba(0, 0, 0, 0.06);
+  --wall: radial-gradient(1200px 700px at 85% 110%, rgba(232, 92, 52, 0.28), transparent 60%),
+          radial-gradient(900px 600px at 10% -10%, rgba(255, 196, 150, 0.45), transparent 60%),
+          radial-gradient(1000px 800px at 50% 50%, rgba(120, 170, 205, 0.22), transparent 70%),
+          linear-gradient(180deg, #f4efe9, #ece9ef);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --accent: #0a84ff;
+    --surface: 40, 40, 44;
+    --rim: rgba(255, 255, 255, 0.14);
+    --rim-dark: rgba(0, 0, 0, 0.5);
+    --spec: rgba(255, 255, 255, 0.16);
+    --side: rgba(14, 14, 17, 0.82);
+    --side-sel: rgba(255, 255, 255, 0.1);
+    --tb: linear-gradient(rgba(34, 34, 38, 0.92), rgba(26, 26, 30, 0.9));
+    --deep: 0 1px 1px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.35), 0 24px 60px rgba(0, 0, 0, 0.3);
+    --wall: radial-gradient(1200px 700px at 85% 110%, rgba(214, 72, 40, 0.38), transparent 60%),
+            radial-gradient(900px 600px at 0% 0%, rgba(80, 60, 120, 0.35), transparent 60%),
+            radial-gradient(1000px 800px at 50% 40%, rgba(30, 70, 110, 0.35), transparent 70%),
+            linear-gradient(180deg, #0d1016, #08090c);
+  }
+}
+body { background: var(--wall) fixed; }
+:root { --blue: var(--accent); }
+
+/* Glass surfaces: tint follows the Transparency slider; rim + specular top edge, deeper shadow. */
+.group, .widget, .tile, .window, .sheet, .toast, .popover {
+  background: rgba(var(--surface), calc(0.38 + var(--glass) * 0.55));
+  backdrop-filter: blur(calc(14px + var(--glass) * 26px)) saturate(1.7);
+  -webkit-backdrop-filter: blur(calc(14px + var(--glass) * 26px)) saturate(1.7);
+  box-shadow: inset 0 0.5px 0 var(--spec), inset 0 0 0 0.5px var(--rim), 0 0 0 0.5px var(--rim-dark), var(--deep);
+}
+.group { border-radius: 14px; }
+.widget { border-radius: 18px; }
+.tile { border-radius: 14px; }
+.window { background: rgba(24, 24, 27, calc(0.7 + var(--glass) * 0.28)); border-radius: 12px; }
+
+/* Sidebar: built into the window, full height, darker, coloured symbols, soft selection. */
+.app { grid-template-columns: 248px 1fr; }
+.sidebar {
+  padding: 18px 10px 14px;
+  background: var(--side);
+  backdrop-filter: blur(40px) saturate(1.6); -webkit-backdrop-filter: blur(40px) saturate(1.6);
+  border-right: 0.5px solid var(--sep);
+  box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.04);
+}
+.server-pick { margin: 0 0 14px; padding: 7px 10px; border-radius: 10px; background: transparent; box-shadow: inset 0 0 0 0.5px var(--sep); }
+.server-pick:hover { background: var(--side-sel); }
+.server-pick .srv-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 22%, transparent); flex: none; margin: 0 4px 0 2px; }
+.nav-item { gap: 9px; padding: 6px 10px; border-radius: 8px; font-size: 13.5px; font-weight: 500; }
+.nav-item:hover { background: var(--side-sel); }
+.nav-item.on { background: var(--side-sel); color: var(--label); }
+.nav-item .glyph { width: 20px; height: 20px; border-radius: 0; background: none !important; font-size: 17px; }
+.nav-item.on .glyph { box-shadow: none; }
+.nav-item .count { min-width: 20px; padding: 0 6px; border-radius: 99px; background: var(--fill); color: var(--label2); font-size: 12px; font-weight: 600; text-align: center; }
+.nav-item.on .count { color: var(--label2); }
+.side-label { margin: 16px 10px 4px; font-size: 11px; font-weight: 700; color: var(--label3); }
+.side-foot { display: grid; gap: 8px; padding: 10px; }
+.side-foot label { display: grid; gap: 6px; color: var(--label2); font-size: 11.5px; font-weight: 600; }
+.side-foot .scale { display: flex; justify-content: space-between; color: var(--label3); font-size: 10.5px; font-weight: 500; }
+input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 22px; background: none; }
+input[type=range]::-webkit-slider-runnable-track { height: 4px; border-radius: 99px; background: linear-gradient(90deg, var(--accent) var(--fillpct, 50%), var(--fill2) var(--fillpct, 50%)); }
+input[type=range]::-moz-range-track { height: 4px; border-radius: 99px; background: var(--fill2); }
+input[type=range]::-moz-range-progress { height: 4px; border-radius: 99px; background: var(--accent); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 16px; margin-top: -6px; border-radius: 99px; background: #fff; box-shadow: 0 0 0 0.5px rgba(0,0,0,.12), 0 2px 6px rgba(0,0,0,.22), inset 0 -1px 1px rgba(0,0,0,.06); }
+input[type=range]::-moz-range-thumb { width: 22px; height: 16px; border: 0; border-radius: 99px; background: #fff; box-shadow: 0 0 0 0.5px rgba(0,0,0,.12), 0 2px 6px rgba(0,0,0,.22); }
+
+/* Toolbar: a solid, shaded bar with grouped glass controls. */
+main { padding: 0 32px 80px; }
+.toolbar {
+  margin: 0 -32px; padding: 10px 32px; min-height: 52px;
+  background: var(--tb);
+  backdrop-filter: blur(30px) saturate(1.6); -webkit-backdrop-filter: blur(30px) saturate(1.6);
+  border-bottom: 0.5px solid var(--sep);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04), 0 4px 14px rgba(0, 0, 0, 0.04);
+}
+.toolbar .small-title { opacity: 1; font-size: 15px; font-weight: 700; }
+.cluster {
+  display: inline-flex; align-items: center; gap: 0; height: 32px; padding: 0 3px; border-radius: 99px;
+  background: rgba(var(--surface), calc(0.45 + var(--glass) * 0.45));
+  box-shadow: inset 0 0.5px 0 var(--spec), inset 0 0 0 0.5px var(--rim), 0 0 0 0.5px var(--rim-dark), 0 2px 8px rgba(0,0,0,.08);
+}
+.cluster .tool-btn { width: 32px; height: 26px; border-radius: 99px; color: var(--label); font-size: 16px; }
+.cluster .tool-btn:hover { background: var(--fill); }
+.cluster .sep { width: 0.5px; height: 16px; background: var(--sep); }
+.search {
+  height: 32px; width: 230px; border-radius: 99px;
+  background: rgba(var(--surface), calc(0.45 + var(--glass) * 0.45));
+  box-shadow: inset 0 0.5px 0 var(--spec), inset 0 0 0 0.5px var(--rim), 0 0 0 0.5px var(--rim-dark), 0 2px 8px rgba(0,0,0,.08);
+}
+.large-title { margin: 22px 0 4px; font-size: 30px; letter-spacing: -0.01em; }
+
+/* Controls */
+.pill { height: 28px; padding: 0 14px; border-radius: 99px; font-size: 13.5px; font-weight: 600;
+  background: rgba(var(--surface), calc(0.5 + var(--glass) * 0.4)); color: var(--label);
+  box-shadow: inset 0 0.5px 0 var(--spec), inset 0 0 0 0.5px var(--rim), 0 0 0 0.5px var(--rim-dark), 0 1px 3px rgba(0,0,0,.1); }
+.pill:hover { background: rgba(var(--surface), 0.98); }
+.pill.primary { background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 88%, #fff), var(--accent)); color: #fff; box-shadow: inset 0 0.5px 0 rgba(255,255,255,.45), 0 0 0 0.5px color-mix(in srgb, var(--accent) 70%, #000), 0 2px 6px color-mix(in srgb, var(--accent) 35%, transparent); }
+.pill.danger { color: var(--red); }
+.pill.big { height: 40px; border-radius: 99px; font-size: 15px; }
+.toggle { width: 42px; height: 24px; background: var(--fill2); box-shadow: inset 0 0 0 0.5px var(--rim-dark); }
+.toggle::after { top: 2px; left: 2px; width: 30px; height: 20px; border-radius: 99px; box-shadow: 0 0 0 0.5px rgba(0,0,0,.08), 0 2px 5px rgba(0,0,0,.2), inset 0 -1px 1px rgba(0,0,0,.05); }
+.toggle.on { background: var(--accent); }
+.toggle.on::after { transform: translateX(8px); }
+.seg { border-radius: 99px; padding: 2px; background: var(--fill); }
+.seg button { height: 26px; border-radius: 99px; }
+.seg button.on { background: rgba(var(--surface), 0.95); box-shadow: inset 0 0.5px 0 var(--spec), 0 0 0 0.5px var(--rim-dark), 0 2px 6px rgba(0,0,0,.12); }
+select.popup { height: 28px; border-radius: 99px; background-color: rgba(var(--surface), calc(0.5 + var(--glass) * 0.4)); box-shadow: inset 0 0.5px 0 var(--spec), inset 0 0 0 0.5px var(--rim), 0 0 0 0.5px var(--rim-dark); font-size: 13.5px; }
+.row { min-height: 42px; font-size: 14px; }
+.caption { margin: 24px 14px 6px; font-size: 12px; font-weight: 600; text-transform: none; letter-spacing: 0; }
+.section-head h2 { font-size: 17px; }
+
+/* Widgets: glass, with the status one tinted rather than solid. */
+.widget.status { background: rgba(var(--surface), calc(0.38 + var(--glass) * 0.55)); color: var(--label); }
+.widget.status .w-label { color: var(--green); }
+.widget.status .w-sub { color: var(--label2); }
+.widget.status .check { display: grid; place-items: center; width: 38px; height: 38px; margin-top: 10px; border-radius: 50%; background: var(--green); color: #fff; font-size: 22px; box-shadow: 0 4px 12px color-mix(in srgb, var(--green) 40%, transparent); }
+.widget.alert { background: rgba(var(--surface), calc(0.38 + var(--glass) * 0.55)); color: var(--label); }
+.widget.alert .w-label { color: var(--red); }
+.widget.alert .check { display: grid; place-items: center; width: 38px; height: 38px; margin-top: 10px; border-radius: 50%; background: var(--red); color: #fff; font-size: 20px; font-weight: 800; box-shadow: 0 4px 12px color-mix(in srgb, var(--red) 40%, transparent); }
+.widget.alert .w-sub { color: var(--label2); }
+
+/* Menus: text only, checkmark column on the left, like Golden Gate menus. */
+.popover { padding: 5px; border-radius: 12px; min-width: 230px; }
+.popover button { position: relative; padding: 5px 10px 5px 26px; border-radius: 6px; font-size: 13.5px; }
+.popover button:hover { background: var(--accent); }
+.popover .tick { position: absolute; left: 7px; top: 50%; margin: 0; transform: translateY(-50%); font-size: 13px; color: var(--label); }
+.popover button:hover .tick { color: #fff; }
+.popover .menu-sep { height: 0.5px; margin: 5px 8px; background: var(--sep); }
+.popover .menu-label { padding: 4px 10px 2px 26px; color: var(--label3); font-size: 11.5px; font-weight: 600; }
+
+/* Terminal: only its tabs, no pretend window buttons. */
+.window-bar { height: 36px; background: rgba(255,255,255,.04); border-bottom: 0.5px solid rgba(255,255,255,.08); }
+.window-bar .tabs { margin-left: 0; }
+
+/* Sheets */
+.sheet { border-radius: 16px; background: rgba(var(--surface), calc(0.6 + var(--glass) * 0.38)); }
+.sheet-head { background: transparent; }
+.action { background: rgba(var(--surface), 0.7); box-shadow: inset 0 0.5px 0 var(--spec), 0 0 0 0.5px var(--rim-dark); border-radius: 12px; }
+
+/* Menus stay readable: frosted no matter the Transparency setting. */
+.popover { background: rgba(var(--surface), 0.95); backdrop-filter: blur(40px) saturate(1.8); -webkit-backdrop-filter: blur(40px) saturate(1.8); }
+/* On the Mac the title lives in the toolbar only; the page starts with its subtitle. */
+@media (min-width: 821px) {
+  .large-title { display: none; }
+  .subtitle { margin: 20px 0 20px; }
+}
+.tiles { grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); }
+
+@media (max-width: 820px) {
+  .app { grid-template-columns: 1fr; }
+  .tiles { grid-template-columns: 1fr 1fr; }
+  .toolbar .small-title { display: none; }
+  main { padding: 0 16px calc(96px + env(safe-area-inset-bottom)); }
+  .toolbar { margin: 0 -16px; padding: 8px 16px; padding-top: calc(8px + env(safe-area-inset-top)); }
+  .tabbar {
+    left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom)); padding: 6px 4px; border: 0; border-radius: 26px;
+    background: rgba(var(--surface), calc(0.45 + var(--glass) * 0.45));
+    backdrop-filter: blur(30px) saturate(1.8); -webkit-backdrop-filter: blur(30px) saturate(1.8);
+    box-shadow: inset 0 0.5px 0 var(--spec), inset 0 0 0 0.5px var(--rim), 0 0 0 0.5px var(--rim-dark), var(--deep);
+  }
+  .tabbar button.on { color: var(--accent); }
+  .sheet { border-radius: 20px 20px 0 0; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main id="main"></main>
+</div>
+<nav class="tabbar" id="tabbar"></nav>
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+<div class="popover" id="popover" role="menu"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ---------------- Icons (SF Symbol-ish, drawn as paths) ----------------
+const P = {
+  grid: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
+  cpu: 'M7 7h10v10H7zM10 10h4v4h-4zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4',
+  bolt: 'M13 2 4 14h7l-1 8 9-12h-7z',
+  down: 'M12 3v12M7 10l5 5 5-5M5 21h14',
+  cube: 'M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8',
+  folder: 'M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2h8.5A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z',
+  term: 'M4 5h16v14H4zM8 10l3 2-3 2M13 15h3',
+  rocket: 'M12 15l-3-3c1-5 4-8 9-9-1 5-4 8-9 9M9 12l-4 1 2-4 3-1M12 15l-1 4 4-2 1-3M6 18l-2 2',
+  chev: 'M9 6l6 6-6 6',
+  updown: 'M8 9l4-4 4 4M8 15l4 4 4-4',
+  check: 'M5 12.5l4.5 4.5L19 7.5',
+  play: 'M7 5l12 7-12 7z',
+  stop: 'M6 6h12v12H6z',
+  restart: 'M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4',
+  doc: 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6',
+  link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
+  search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4',
+  plus: 'M12 5v14M5 12h14',
+  gear: 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z',
+  shield: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',
+  back: 'M15 6l-6 6 6 6',
+  thermo: 'M10 13.5V5a2 2 0 1 1 4 0v8.5a4 4 0 1 1-4 0z',
+  clock: 'M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z',
+  disk: 'M4 7h16v10H4zM7 14h.01M11 14h6',
+  power: 'M12 3v8M7 6a8 8 0 1 0 10 0',
+  more: 'M5 12h.01M12 12h.01M19 12h.01',
+  wave: 'M3 12h3l3-7 4 14 3-7h5',
+};
+const icon = (name, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[name]}"/></svg>`;
+const CDN = (n) => `https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/${n}.svg`;
+
+// ---------------- Fake data ----------------
+const SERVERS = [
+  { id: 'local', name: 'mkd-server-local', note: 'This Mac… er, server', color: 'linear-gradient(135deg,#ff9f0a,#ff375f)' },
+  { id: 'prod', name: 'mkd-server-prod', note: '100.125.237.48', color: 'linear-gradient(135deg,#0a84ff,#5e5ce6)' },
+  { id: 'cecil', name: 'mkd-cecil', note: '192.168.1.174', color: 'linear-gradient(135deg,#30d158,#30b0c7)' },
+];
+const bars = (pattern) => Array.from({ length: 48 }, (_, i) => pattern(i));
+const allUp = () => bars(() => 'u');
+const APPS = {
+  local: [
+    { group: 'Media', apps: [
+      { name: 'Jellyfin', sub: 'Media server', icon: CDN('jellyfin'), state: 'up', unit: 'jellyfin.service', up: allUp() },
+      { name: 'Nextcloud', sub: 'Files & sync', icon: CDN('nextcloud'), state: 'up', up: allUp() },
+      { name: 'Album Loops', sub: 'AI album covers', icon: '/icons/album-loops.svg', state: 'up', up: bars((i) => (i === 31 ? 'p' : 'u')) },
+      { name: 'Sunder', sub: 'Voice', icon: '/icons/sunder.png', state: 'off', up: bars((i) => (i < 30 ? 'u' : 'n')) },
+    ] },
+    { group: 'Cecil', apps: [
+      { name: 'Cecil Downloader', sub: 'via Caddy', icon: '/icons/cecil.png', state: 'up', up: allUp() },
+      { name: 'Cecil Library', sub: 'Library', icon: '/icons/cecil-library.png', state: 'up', unit: 'cecil-library.service', up: allUp() },
+    ] },
+    { group: 'Developer', apps: [
+      { name: 'Gitea', sub: 'Git hosting', icon: CDN('gitea'), state: 'up', unit: 'gitea.service', up: allUp() },
+      { name: 'Minecraft', sub: 'Server control', icon: CDN('minecraft'), state: 'down', unit: 'minecraft.service', up: bars((i) => (i > 44 ? 'd' : 'u')) },
+    ] },
+  ],
+  prod: [
+    { group: 'mattikjellstadli.com', apps: [
+      { name: 'Website', sub: 'mattikjellstadli.com', icon: '/icons/mattikjellstadli.svg', state: 'up', up: allUp() },
+      { name: 'Caddy', sub: 'Web server', icon: CDN('caddy'), state: 'up', unit: 'caddy.service', up: allUp() },
+      { name: 'MKD Core', sub: 'API', icon: '/icons/mkd-core.png', state: 'up', unit: 'shelstad.service', up: bars((i) => (i === 12 ? 'p' : 'u')) },
+      { name: 'Duck AI', sub: 'mkd-duck', icon: '/icons/duck-ai.svg', state: 'up', unit: 'mkd-duck.service', up: allUp() },
+      { name: 'Duck LLM', sub: 'llama-server', icon: CDN('ollama'), pad: true, state: 'up', unit: 'duck-llm.service', up: allUp() },
+      { name: 'Curatoris', sub: 'API', icon: '/icons/curatoris.png', state: 'up', unit: 'curatoris.service', up: allUp() },
+      { name: 'PostgreSQL', sub: 'Database', icon: CDN('postgresql'), state: 'up', unit: 'postgresql@15-main.service', up: allUp() },
+    ] },
+    { group: 'Other', apps: [
+      { name: 'Jellyfin', sub: 'Media server', icon: CDN('jellyfin'), state: 'up', unit: 'jellyfin.service', up: allUp() },
+      { name: 'frps', sub: 'Tunnel server', state: 'up', unit: 'frps.service', up: allUp() },
+    ] },
+  ],
+  cecil: [
+    { group: 'Cecil', apps: [
+      { name: 'Cecil Downloader', sub: 'Runs in Docker', icon: '/icons/cecil.png', state: 'up', up: allUp() },
+      { name: 'Docker', sub: 'Engine', icon: CDN('docker'), state: 'up', unit: 'docker.service', up: allUp() },
+    ] },
+  ],
+};
+const STATS = { local: { cpu: 23, mem: 61, disk: 48, temp: 52, up: '5d 3h', watts: 14.2 }, prod: { cpu: 41, mem: 72, disk: 66, temp: 58, up: '12d 9h', watts: 6.8 }, cecil: { cpu: 7, mem: 44, disk: 31, temp: 49, up: '27d 1h', watts: 3.1 } };
+const UPDATES = [
+  { name: 'linux-image-7.0.0-44-generic', from: '7.0.0-43', to: '7.0.0-44', kind: 'Security', sec: true },
+  { name: 'openssl', from: '3.4.1-1', to: '3.4.1-2', kind: 'Security', sec: true },
+  { name: 'tailscale', from: '1.88.1', to: '1.90.0', kind: 'apt' },
+  { name: 'jellyfin/jellyfin', from: '10.11.2', to: '10.11.3', kind: 'Docker' },
+  { name: 'firefox', from: '144.0', to: '145.0', kind: 'snap' },
+];
+const PROJECTS = [
+  { name: 'MKD Core', icon: '/icons/mkd-core.png', repo: 'mattkje/mkd-core', version: '1.15.0', status: ['green', 'Up to Date'], refs: ['main · 1.15.0', '1.13.0', '1.12.1', '1.8.0'], archives: [['1.14.2', 'Oct 22'], ['1.14.1', 'Oct 22'], ['1.14.0', 'Oct 22'], ['1.13.0', 'Sep 15']] },
+  { name: 'Curatoris API', icon: '/icons/curatoris.png', repo: 'mattkje/curatoris-api', version: '1.1.1', status: ['blue', 'Ahead of Gitea'], refs: ['main · 1.1.0', '1.1.0', '1.0.0'], archives: [['1.1.0', 'Jul 18'], ['1.0.0', 'Apr 28']] },
+  { name: 'MKD GUI', icon: '/logo.svg', repo: 'mattkje/mkd-gui', version: '1.10.0', status: ['orange', '1.11.0 Available'], refs: ['main · 1.11.0', '1.10.0', '1.8.0'], archives: [['1.8.0', 'Aug 27']] },
+];
+const CONTAINERS = [
+  { stack: 'jellyfin', items: [['jellyfin-jellyfin-1', 'jellyfin/jellyfin:10.11.2', 'up', '3.1%', '812 MB']] },
+  { stack: 'album-loops', items: [['album-loops-album-loops-1', 'album-loops:latest', 'up', '0.4%', '96 MB']] },
+  { stack: 'server', items: [['server-sundervoice-1', 'sundervoice:2.3', 'off', '—', '—'], ['server-redis-1', 'redis:7-alpine', 'up', '0.2%', '12 MB']] },
+];
+const FILES = [
+  ['folder', 'Documents', '—', 'Yesterday'], ['folder', 'mkd-dashboard', '—', 'Today, 08:12'], ['folder', 'gitea', '—', 'Nov 13'],
+  ['folder', 'backups', '—', 'Oct 13'], ['doc', 'jellyfin-backup-2026-09-14.tar.gz', '1.2 GB', 'Sep 14'], ['doc', 'favicon.svg', '2 KB', 'Oct 22'],
+  ['doc', 'tjioy.mp3', '6.4 MB', 'Aug 3'], ['doc', 'copy.log', '88 KB', 'Nov 2'],
+];
+
+// ---------------- State & helpers ----------------
+const PAGES = [
+  { id: 'apps', label: 'Apps', glyph: 'grid', color: 'var(--blue)' },
+  { id: 'system', label: 'System', glyph: 'cpu', color: '#8e8e93', tint: 'var(--label2)' },
+  { id: 'deploy', label: 'Deploy', glyph: 'rocket', color: 'var(--indigo)', remote: true },
+  { id: 'updates', label: 'Software Update', short: 'Updates', glyph: 'down', color: 'var(--red)', count: UPDATES.length },
+  { id: 'power', label: 'Power', glyph: 'bolt', color: 'var(--orange)', local: true },
+  { id: 'docker', label: 'Docker', glyph: 'cube', color: 'var(--teal)', local: true },
+  { id: 'files', label: 'Files', glyph: 'folder', color: 'var(--blue)' },
+  { id: 'terminal', label: 'Terminal', glyph: 'term', color: 'linear-gradient(160deg,#48484a,#1c1c1e)', tint: 'var(--label2)' },
+];
+const TAB_IDS = ['apps', 'system', 'updates', 'terminal'];
+const state = { server: 'local', page: 'apps', updating: false };
+let glass = 0.62;
+try { const saved = parseFloat(localStorage.getItem('gg-glass')); if (!Number.isNaN(saved)) glass = saved; } catch {}
+document.documentElement.style.setProperty('--glass', glass);
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const server = () => SERVERS.find((s) => s.id === state.server);
+const pagesFor = () => PAGES.filter((p) => (p.remote ? state.server !== 'local' && state.server !== 'cecil' : true) && (p.local ? state.server === 'local' : true));
+
+function toast(text, color = 'var(--green)', glyph = 'check') {
+  const t = $('#toast');
+  t.innerHTML = `<span class="sq" style="background:${color}">${icon(glyph)}</span>${esc(text)}`;
+  t.classList.add('show');
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function series(n, base, spread, seed = 1) {
+  let x = seed;
+  return Array.from({ length: n }, (_, i) => {
+    x = (x * 9301 + 49297) % 233280;
+    return Math.max(2, Math.min(98, base + Math.sin(i / 5 + seed) * spread * 0.6 + ((x / 233280) - 0.5) * spread));
+  });
+}
+function chart(values, color) {
+  const w = 300; const h = 100; const step = w / (values.length - 1);
+  const pts = values.map((v, i) => `${(i * step).toFixed(1)},${(h - v).toFixed(1)}`);
+  return `<svg class="chart" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
+    <defs><linearGradient id="g${color.replace(/\W/g, '')}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity=".9"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs>
+    <path class="area" fill="url(#g${color.replace(/\W/g, '')})" d="M0,${h} L${pts.join(' L')} L${w},${h} Z" style="opacity:.25"/>
+    <path class="line" stroke="${color}" d="M${pts.join(' L')}" vector-effect="non-scaling-stroke"/></svg>`;
+}
+function ring(values) {
+  const r = [38, 26, 14];
+  const colors = ['var(--pink)', 'var(--green)', 'var(--teal)'];
+  return `<svg viewBox="0 0 100 100">${values.map((v, i) => {
+    const c = 2 * Math.PI * r[i];
+    return `<circle cx="50" cy="50" r="${r[i]}" stroke="${colors[i]}" style="opacity:.22"/><circle cx="50" cy="50" r="${r[i]}" stroke="${colors[i]}" stroke-dasharray="${(c * v) / 100} ${c}"/>`;
+  }).join('')}</svg>`;
+}
+function appIcon(app, cls = '') {
+  const letter = esc(app.name[0]);
+  if (!app.icon) return `<span class="app-icon ${cls}" style="background:linear-gradient(160deg,#636366,#3a3a3c)">${letter}</span>`;
+  return `<span class="app-icon ${cls} ${app.pad ? 'pad' : ''}" style="${app.pad ? 'background:#fff' : ''}"><img src="${app.icon}" alt="" onerror="this.remove()"></span>`;
+}
+const stateLabel = (s) => ({ up: ['', 'Running'], off: ['off', 'Stopped'], down: ['down', 'Not responding'] }[s]);
+
+// ---------------- Chrome: sidebar, tab bar, toolbar ----------------
+function renderChrome() {
+  const s = server();
+  $('#sidebar').innerHTML = `
+    <button class="server-pick" id="serverPick"><span class="srv-dot"></span>
+      <span><b>${esc(s.name)}</b><small>${esc(s.note)}</small></span><span class="chev">${icon('updown')}</span></button>
+    ${pagesFor().map((p) => `<button class="nav-item ${p.id === state.page ? 'on' : ''}" data-page="${p.id}">
+      <span class="glyph" style="color:${p.tint || p.color}">${icon(p.glyph)}</span>${p.label}
+      ${p.count && !state.updated ? `<span class="count">${p.count}</span>` : ''}</button>`).join('')}
+    <div class="side-foot"><label>Transparency<input type="range" id="glass" min="0" max="100" value="${Math.round(glass * 100)}" style="--fillpct:${Math.round(glass * 100)}%"><span class="scale"><span>Clear</span><span>Frosted</span></span></label></div>`;
+  const slider = $('#glass');
+  slider.oninput = () => {
+    glass = slider.value / 100;
+    slider.style.setProperty('--fillpct', `${slider.value}%`);
+    document.documentElement.style.setProperty('--glass', glass);
+    try { localStorage.setItem('gg-glass', glass); } catch {}
+  };
+  // iOS style: four tabs, the rest under More.
+  const rest = pagesFor().filter((p) => !TAB_IDS.includes(p.id));
+  $('#tabbar').innerHTML = TAB_IDS.map((id) => {
+    const p = PAGES.find((x) => x.id === id);
+    return `<button class="${id === state.page ? 'on' : ''}" data-page="${id}">${icon(p.glyph)}${p.short || p.label}</button>`;
+  }).join('') + `<button id="moreTab" class="${rest.some((p) => p.id === state.page) ? 'on' : ''}">${icon('more')}More</button>`;
+  $('#moreTab').onclick = (e) => {
+    e.stopPropagation();
+    const pop = $('#popover');
+    pop.innerHTML = rest.map((p) => `<button data-more="${p.id}">${p.id === state.page ? `<span class="tick">${icon('check')}</span>` : ''}${p.label}</button>`).join('');
+    pop.style.width = '220px';
+    pop.style.left = `${window.innerWidth - 252}px`;
+    pop.style.top = `${window.innerHeight - 90 - rest.length * 42}px`;
+    pop.style.transformOrigin = 'bottom right';
+    pop.classList.add('open');
+    pop.querySelectorAll('[data-more]').forEach((b) => { b.onclick = () => { closePopover(); go(b.dataset.more); }; });
+    setTimeout(() => document.addEventListener('click', closePopover, { once: true }), 0);
+  };
+  $('#serverPick').onclick = (e) => openServerMenu(e.currentTarget);
+  document.querySelectorAll('[data-page]').forEach((b) => { b.onclick = () => go(b.dataset.page); });
+}
+
+function toolbar(title, extra = '') {
+  return `<div class="toolbar" id="toolbar">
+    <button class="tool-btn phone-only" id="phoneServer" title="Switch server" style="width:auto;padding:0 8px;font-size:15px;gap:4px;display:flex;align-items:center">${esc(server().name.replace('mkd-', ''))}${icon('updown')}</button>
+    <span class="small-title">${title}</span><span class="grow"></span>
+    <span class="cluster"><button class="tool-btn" title="Refresh" onclick="render();toast('Refreshed','var(--accent)','restart')">${icon('restart')}</button><span class="sep"></span>${extra || `<button class="tool-btn" title="Share" onclick="toast('Nothing to share, it is fake','var(--accent)','link')">${icon('link')}</button>`}</span>
+    <label class="search">${icon('search')}<input placeholder="Search"></label></div>`;
+}
+
+function openServerMenu(anchor) {
+  const pop = $('#popover');
+  const r = anchor.getBoundingClientRect();
+  pop.innerHTML = '<div class="menu-label">Servers</div>' + SERVERS.map((s) => `<button data-server="${s.id}">${s.id === state.server ? `<span class="tick">${icon('check')}</span>` : ''}
+    <span><b style="font-weight:500">${esc(s.name)}</b><small>${esc(s.note)}</small></span></button>`).join('');
+  pop.style.left = `${Math.max(8, r.left)}px`;
+  pop.style.top = `${r.bottom + 6}px`;
+  pop.style.width = `${Math.max(240, r.width)}px`;
+  pop.style.transformOrigin = 'top left';
+  pop.classList.add('open');
+  pop.querySelectorAll('[data-server]').forEach((b) => {
+    b.onclick = () => {
+      state.server = b.dataset.server;
+      if (!pagesFor().some((p) => p.id === state.page)) state.page = 'apps';
+      closePopover();
+      render();
+      toast(`Switched to ${server().name}`, 'var(--blue)', 'check');
+    };
+  });
+  setTimeout(() => document.addEventListener('click', closePopover, { once: true }), 0);
+}
+function closePopover() { $('#popover').classList.remove('open'); }
+
+// ---------------- Pages ----------------
+const pages = {
+  apps() {
+    const st = STATS[state.server];
+    const groups = APPS[state.server];
+    const all = groups.flatMap((g) => g.apps);
+    const down = all.filter((a) => a.state === 'down');
+    const statusWidget = down.length
+      ? `<div class="widget alert"><div class="w-label">${icon('wave')} Status</div><div class="check">!</div><div class="w-big" style="font-size:20px">${down.length} not responding</div><div class="w-sub">${esc(down.map((a) => a.name).join(', '))}</div></div>`
+      : `<div class="widget status"><div class="w-label">${icon('wave')} Status</div><div class="check">${icon('check')}</div><div class="w-big" style="font-size:20px">All running</div><div class="w-sub">${all.length} apps · 24 h uptime 99.9%</div></div>`;
+    return `${toolbar('Apps', `<button class="tool-btn" title="Add app" onclick="toast('Add app is just for show','var(--blue)','plus')">${icon('plus')}</button>`)}
+      <h1 class="large-title">Apps</h1>
+      <p class="subtitle">${esc(server().name)} · up ${st.up}</p>
+      <div class="widgets">
+        ${statusWidget}
+        <div class="widget"><div class="w-label">${icon('cpu')} Activity</div>
+          <div class="rings">${ring([st.cpu, st.mem, st.disk])}<div class="ring-legend"><div><span>CPU</span><b>${st.cpu}%</b></div><div><span>Memory</span><b>${st.mem}%</b></div><div><span>Disk</span><b>${st.disk}%</b></div></div></div></div>
+        <div class="widget"><div class="w-label" style="color:var(--orange)">${icon('bolt')} Power</div><div class="w-big">${st.watts}<small> W</small></div><div class="w-sub">≈ ${(st.watts * 24 * 1.12 / 1000).toFixed(2)} kr today</div></div>
+        <div class="widget"><div class="w-label" style="color:var(--red)">${icon('thermo')} Temperature</div><div class="w-big">${st.temp}°</div><div class="w-sub">CPU package · fans quiet</div></div>
+      </div>
+      ${groups.map((g) => `<div class="section-head"><h2>${esc(g.group)}</h2><span class="footnote" style="margin:0">${g.apps.length}</span></div>
+        <div class="tiles">${g.apps.map((a, i) => {
+          const [cls, label] = stateLabel(a.state);
+          return `<button class="tile ${a.state === 'off' ? 'off' : ''}" data-app="${esc(g.group)}|${i}">${appIcon(a)}
+            <div style="min-width:0;flex:1"><div class="t-name">${esc(a.name)}</div><div class="t-sub"><i class="dot ${cls}"></i>${label}</div>
+            <div class="uptime">${a.up.map((u) => `<i class="${u === 'u' ? '' : u}"></i>`).join('')}</div></div></button>`;
+        }).join('')}</div>`).join('')}`;
+  },
+
+  system() {
+    const st = STATS[state.server];
+    return `${toolbar('System')}
+      <h1 class="large-title">System</h1>
+      <p class="subtitle">Ubuntu 26.04 LTS · Intel Core i5 · 16 GB</p>
+      <div class="grid2">
+        <div class="group chart-card"><div class="chart-head"><span>CPU</span><b>${st.cpu}%</b></div>${chart(series(60, st.cpu, 30, 2), 'var(--blue)')}<div class="bars-x"><span>24 h ago</span><span>Now</span></div></div>
+        <div class="group chart-card"><div class="chart-head"><span>Memory</span><b>${st.mem}%</b></div>${chart(series(60, st.mem, 10, 5), 'var(--green)')}<div class="bars-x"><span>24 h ago</span><span>Now</span></div></div>
+      </div>
+      <p class="caption">Storage</p>
+      <div class="group">
+        <div class="row"><span class="sq" style="background:#8e8e93">${icon('disk')}</span><div class="grow"><div class="title">Macintosh HD <span class="sub" style="display:inline">(well, /dev/nvme0n1p2)</span></div><div class="meter" style="margin-top:6px"><i style="width:${st.disk}%"></i></div></div><span class="value">${st.disk}% of 512 GB</span></div>
+        <div class="row"><span class="sq" style="background:var(--teal)">${icon('disk')}</span><div class="grow"><div class="title">/mnt/storage</div><div class="meter" style="margin-top:6px"><i style="width:71%;background:var(--teal)"></i></div></div><span class="value">71% of 4 TB</span></div>
+      </div>
+      <p class="caption">About</p>
+      <div class="group">
+        <div class="row"><span class="sq" style="background:var(--green)">${icon('clock')}</span><span class="grow">Uptime</span><span class="value">${st.up}</span></div>
+        <div class="row"><span class="sq" style="background:var(--red)">${icon('thermo')}</span><span class="grow">Temperature</span><span class="value">${st.temp} °C</span></div>
+        <div class="row"><span class="sq" style="background:var(--indigo)">${icon('cpu')}</span><span class="grow">Load average</span><span class="value mono">0.42 0.38 0.35</span></div>
+        <div class="row tap" onclick="toast('Opens the live journal','var(--blue)','doc')"><span class="sq" style="background:#636366">${icon('doc')}</span><span class="grow">System Log</span><span class="chev">${icon('chev')}</span></div>
+      </div>
+      <p class="caption">Alerts</p>
+      <div class="group">
+        <div class="row"><span class="grow">Notify when an app goes down</span><button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
+        <div class="row"><span class="grow">Notify about security updates</span><button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
+        <div class="row"><span class="grow">Disk almost full</span><button class="toggle" onclick="this.classList.toggle('on')"></button></div>
+      </div>
+      <p class="footnote">Alerts go to ntfy and Telegram.</p>
+      <div style="display:flex;gap:10px;margin-top:28px;flex-wrap:wrap">
+        <button class="pill big" onclick="confirmSheet('Restart ${esc(server().name)}?','Apps on this server will be unavailable for about a minute.','Restart','var(--orange)')">Restart…</button>
+        <button class="pill big danger" onclick="confirmSheet('Shut Down ${esc(server().name)}?','You will need physical access to turn it back on.','Shut Down','var(--red)')">Shut Down…</button>
+      </div>`;
+  },
+
+  deploy() {
+    return `${toolbar('Deploy')}
+      <h1 class="large-title">Deploy</h1>
+      <p class="subtitle">Builds from Gitea, installed on ${esc(server().name)}</p>
+      ${PROJECTS.map((p, i) => `<div class="group proj" style="margin-bottom:16px">
+        <div class="proj-head">${appIcon(p)}<div style="flex:1;min-width:0"><h3>${esc(p.name)}</h3><div class="sub" style="color:var(--label2);font-size:13px">${esc(p.repo)}</div></div>
+          <div style="text-align:right"><div class="version">${p.version}</div><span class="badge ${p.status[0]}">${p.status[1]}</span></div></div>
+        <div style="height:14px"></div>
+        <div class="row"><span class="grow">Version</span><select class="popup" id="ref${i}">${p.refs.map((r) => `<option>${r}</option>`).join('')}</select><button class="pill primary" onclick="fakeDeploy(${i})">Deploy</button></div>
+        <div class="row tap" onclick="this.nextElementSibling.hidden=!this.nextElementSibling.hidden"><span class="grow">Previous Builds</span><span class="value">${p.archives.length}</span><span class="chev">${icon('chev')}</span></div>
+        <div hidden>${p.archives.map(([v, d]) => `<div class="row"><span class="mono grow">${v}</span><span class="value">${d}</span><button class="pill" onclick="toast('Rolled back to ${v}','var(--orange)','restart')">Roll Back</button></div>`).join('')}</div>
+      </div>`).join('')}`;
+  },
+
+  updates() {
+    if (state.updated) {
+      return `${toolbar('Software Update')}<h1 class="large-title">Software Update</h1>
+        <div class="group su-hero"><span class="gear">${icon('gear')}</span><div><h3>${esc(server().name)} is up to date</h3><p>Checked just now · Ubuntu 26.04.1 LTS</p></div></div>
+        <p class="footnote">Automatic checks run every 6 hours.</p>`;
+    }
+    return `${toolbar('Software Update')}
+      <h1 class="large-title">Software Update</h1>
+      <div class="group su-hero"><span class="gear">${icon('gear')}</span><div style="flex:1"><h3>${UPDATES.length} updates available</h3><p>2 security updates · checked 12 minutes ago</p></div>
+        <button class="pill primary" id="updateNow" onclick="fakeUpdate()">${state.updating ? 'Updating…' : 'Update Now'}</button></div>
+      ${state.updating ? `<div class="meter" style="margin:14px 4px 0"><i id="prog" style="width:4%;transition:width .3s"></i></div>` : ''}
+      <p class="caption">Updates</p>
+      <div class="group">${UPDATES.map((u) => `<div class="row"><span class="sq" style="background:${u.sec ? 'var(--red)' : u.kind === 'Docker' ? 'var(--teal)' : 'var(--blue)'}">${icon(u.sec ? 'shield' : u.kind === 'Docker' ? 'cube' : 'down')}</span>
+        <div class="grow"><div class="title">${esc(u.name)}</div><div class="sub">${esc(u.kind)} · <span class="mono">${esc(u.from)} → ${esc(u.to)}</span></div></div>${u.sec ? '<span class="badge red">Security</span>' : ''}</div>`).join('')}</div>
+      <p class="caption">Automatic Updates</p>
+      <div class="group">
+        <div class="row"><span class="grow">Check for updates</span><button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
+        <div class="row"><span class="grow">Install security responses</span><button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
+        <div class="row"><span class="grow">Install system updates</span><button class="toggle" onclick="this.classList.toggle('on')"></button></div>
+      </div>`;
+  },
+
+  power() {
+    const prices = Array.from({ length: 24 }, (_, h) => 40 + 35 * Math.sin((h - 6) / 3.8) + (h > 16 && h < 21 ? 40 : 0));
+    const now = new Date().getHours();
+    const max = Math.max(...prices);
+    return `${toolbar('Power')}
+      <h1 class="large-title">Power</h1>
+      <p class="subtitle">NO1 Oslo · spot price incl. VAT</p>
+      <div class="widgets" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+        <div class="widget"><div class="w-label" style="color:var(--orange)">${icon('bolt')} Now</div><div class="w-big">14.2<small> W</small></div><div class="w-sub">CPU 8.2 W · RAM 1.4 W · rest ≈ 6 W</div></div>
+        <div class="widget"><div class="w-label">Today</div><div class="w-big">0.38<small> kr</small></div><div class="w-sub">0.34 kWh</div></div>
+        <div class="widget"><div class="w-label">This month</div><div class="w-big">7.12<small> kr</small></div><div class="w-sub">≈ 11.40 kr per month</div></div>
+      </div>
+      <p class="caption">Electricity price today</p>
+      <div class="group chart-card">
+        <div class="chart-head"><b>${prices[now].toFixed(0)} øre</b><span>per kWh right now</span></div>
+        <div class="bars">${prices.map((p, h) => `<i class="${h === now ? 'now' : ''}" style="height:${(p / max) * 100}%" title="${String(h).padStart(2, '0')}:00 · ${p.toFixed(0)} øre"></i>`).join('')}</div>
+        <div class="bars-x"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div>
+      </div>
+      <p class="caption">Draw, last 24 hours</p>
+      <div class="group chart-card">${chart(series(80, 40, 30, 9), 'var(--orange)')}</div>`;
+  },
+
+  docker() {
+    return `${toolbar('Docker')}
+      <h1 class="large-title">Docker</h1>
+      <p class="subtitle">${CONTAINERS.reduce((n, s) => n + s.items.length, 0)} containers in ${CONTAINERS.length} stacks</p>
+      ${CONTAINERS.map((s) => `<div class="section-head"><h2 style="font-size:17px">${esc(s.stack)}</h2><button class="link" onclick="toast('Restarted ${esc(s.stack)}','var(--teal)','restart')">Restart Stack</button></div>
+        <div class="group">${s.items.map(([name, image, st, cpu, mem]) => `<div class="row tap" style="--inset:57px" onclick="toast('Opens container logs','var(--blue)','doc')"><span class="sq" style="background:${st === 'up' ? 'var(--teal)' : '#8e8e93'}">${icon('cube')}</span>
+          <div class="grow"><div class="title">${esc(name)}</div><div class="sub mono">${esc(image)}</div></div>
+          <span class="value" style="font-variant-numeric:tabular-nums">${cpu} · ${mem}</span><i class="dot ${st === 'up' ? '' : 'off'}"></i><span class="chev">${icon('chev')}</span></div>`).join('')}</div>`).join('')}`;
+  },
+
+  files() {
+    return `${toolbar('Files', `<button class="tool-btn" title="List">${icon('doc')}</button><button class="tool-btn" title="Icons" onclick="toast('Icon view is for show','var(--blue)','grid')">${icon('grid')}</button>`)}
+      <h1 class="large-title">Files</h1>
+      <p class="subtitle" style="display:flex;gap:6px;align-items:center">${icon('folder')} / <span>home</span> / <b style="color:var(--label)">mattikj</b></p>
+      <div class="group">
+        <div class="row" style="color:var(--label2);font-size:12px;font-weight:600;min-height:32px"><span class="grow" style="padding-left:41px">Name</span><span style="width:90px;text-align:right">Size</span><span style="width:120px;text-align:right">Modified</span></div>
+        ${FILES.map(([kind, name, size, date]) => `<div class="row tap" style="--inset:57px"><span class="sq" style="background:${kind === 'folder' ? 'var(--blue)' : '#8e8e93'}">${icon(kind)}</span>
+          <span class="grow title">${esc(name)}</span><span class="value" style="width:90px;text-align:right">${size}</span><span class="value" style="width:120px;text-align:right">${date}</span></div>`).join('')}
+      </div>
+      <p class="footnote">Drop files anywhere to upload.</p>`;
+  },
+
+  terminal() {
+    const host = server().name;
+    return `${toolbar('Terminal', `<button class="tool-btn" title="New session" onclick="toast('New session','var(--blue)','plus')">${icon('plus')}</button>`)}
+      <h1 class="large-title">Terminal</h1>
+      <p class="subtitle">Sessions keep running when you close the window</p>
+      <div class="window"><div class="window-bar"><div class="tabs"><span class="on">main</span><span>claude</span><span>logs</span></div></div>
+<pre class="term"><span class="m">Last login: Wed Nov 19 07:12:44 on ttys001</span>
+<span class="p">mattikj@${host}</span> ~ % uptime
+ 08:14:02 up ${STATS[state.server].up},  2 users,  load average: 0.42, 0.38, 0.35
+<span class="p">mattikj@${host}</span> ~ % systemctl status jellyfin --no-pager | head -3
+<span class="g">●</span> jellyfin.service - Jellyfin Media Server
+     Loaded: loaded (/etc/systemd/system/jellyfin.service; enabled)
+     Active: <span class="g">active (running)</span> since Fri 2026-11-13 09:17:19 UTC; 6 days ago
+<span class="p">mattikj@${host}</span> ~ % df -h /
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p2  468G  223G  222G  <span class="y">51%</span> /
+<span class="p">mattikj@${host}</span> ~ % <span class="cursor"></span></pre></div>`;
+  },
+};
+
+// ---------------- Sheets & fake actions ----------------
+function openSheet(html) {
+  $('#sheet').innerHTML = html;
+  $('#sheet').classList.add('open');
+  $('#scrim').classList.add('open');
+}
+function closeSheet() {
+  $('#sheet').classList.remove('open');
+  $('#scrim').classList.remove('open');
+}
+$('#scrim').onclick = closeSheet;
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeSheet(); closePopover(); } });
+
+function appSheet(groupName, index) {
+  const app = APPS[state.server].find((g) => g.group === groupName).apps[index];
+  const [cls, label] = stateLabel(app.state);
+  const running = app.state === 'up';
+  openSheet(`<div class="sheet-head"><span></span><b>${esc(app.name)}</b><button class="link" onclick="closeSheet()" style="font-weight:600">Done</button></div>
+    <div class="sheet-body">
+      <div class="sheet-hero">${appIcon(app)}<h3>${esc(app.name)}</h3><span class="badge ${running ? 'green' : cls === 'down' ? 'red' : ''}"><i class="dot ${cls}"></i>${label}</span></div>
+      <div class="sheet-actions">
+        <button class="action" onclick="toast('Opening ${esc(app.name)}','var(--blue)','link')">${icon('link')}Open</button>
+        ${app.unit ? `<button class="action" onclick="toast('Restarted ${esc(app.unit)}','var(--blue)','restart');closeSheet()">${icon('restart')}Restart</button>
+        <button class="action ${running ? 'red' : ''}" onclick="toast('${running ? 'Stopped' : 'Started'} ${esc(app.unit)}','${running ? 'var(--red)' : 'var(--green)'}','${running ? 'stop' : 'play'}');closeSheet()">${icon(running ? 'stop' : 'play')}${running ? 'Stop' : 'Start'}</button>` : `<button class="action" disabled style="opacity:.4">${icon('restart')}Restart</button><button class="action" disabled style="opacity:.4">${icon('stop')}Stop</button>`}
+      </div>
+      <div class="group">
+        <div class="row"><span class="grow">Description</span><span class="value">${esc(app.sub)}</span></div>
+        ${app.unit ? `<div class="row"><span class="grow">Service</span><span class="value mono">${esc(app.unit)}</span></div>
+        <div class="row"><span class="grow">Start at boot</span><button class="toggle on" onclick="this.classList.toggle('on')"></button></div>` : ''}
+        <div class="row"><span class="grow">Uptime, 24 h</span><span class="value">${app.up.filter((u) => u === 'u').length / 0.48}%</span></div>
+      </div>
+      ${app.unit ? `<p class="caption">Recent log</p><pre class="logbox">Nov 19 08:01:12 ${esc(app.unit)}: GET /health 200 2ms
+Nov 19 08:01:42 ${esc(app.unit)}: GET /health 200 1ms
+Nov 19 08:05:03 ${esc(app.unit)}: cache warmed (1 284 entries)
+Nov 19 08:11:57 ${esc(app.unit)}: GET /api/items 200 18ms</pre>` : ''}
+    </div>`);
+}
+
+function confirmSheet(title, text, action, color) {
+  openSheet(`<div class="sheet-body" style="padding-top:24px;text-align:center">
+    <div class="sq" style="margin:0 auto 12px;width:56px;height:56px;border-radius:14px;background:${color};font-size:28px">${icon('power')}</div>
+    <h3 style="margin:0 0 6px;font-size:17px">${esc(title)}</h3><p style="margin:0 0 20px;color:var(--label2);font-size:13px">${esc(text)}</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><button class="pill big" onclick="closeSheet()">Cancel</button>
+    <button class="pill big primary" style="background:${color}" onclick="closeSheet();toast('Just pretending','${color}','power')">${esc(action)}</button></div></div>`);
+}
+
+function fakeDeploy(i) {
+  const p = PROJECTS[i];
+  const ref = $(`#ref${i}`).value.split(' · ').pop();
+  const steps = ['Cloning from Gitea…', 'Building…', 'Uploading to server…', 'Restarting service…', 'Checking health…'];
+  openSheet(`<div class="sheet-head"><span></span><b>Deploying ${esc(p.name)}</b><span></span></div>
+    <div class="sheet-body"><div class="sheet-hero">${appIcon(p)}<h3>${esc(ref)}</h3><span class="sub" id="dstep" style="color:var(--label2)">${steps[0]}</span></div>
+    <div class="meter"><i id="dprog" style="width:3%;transition:width .5s"></i></div></div>`);
+  let k = 0;
+  const timer = setInterval(() => {
+    k++;
+    $('#dprog').style.width = `${Math.min(100, (k / steps.length) * 100)}%`;
+    if (k < steps.length) { $('#dstep').textContent = steps[k]; return; }
+    clearInterval(timer);
+    p.version = ref;
+    p.status = ['green', 'Up to Date'];
+    setTimeout(() => { closeSheet(); render(); toast(`${p.name} ${ref} deployed`); }, 400);
+  }, 700);
+}
+
+function fakeUpdate() {
+  state.updating = true;
+  render();
+  let w = 4;
+  const t = setInterval(() => {
+    w += 6 + Math.random() * 10;
+    const bar = $('#prog');
+    if (bar) bar.style.width = `${Math.min(w, 100)}%`;
+    if (w >= 100) {
+      clearInterval(t);
+      state.updating = false;
+      state.updated = true;
+      render();
+      toast('Updates installed');
+    }
+  }, 350);
+}
+
+// ---------------- Router ----------------
+function go(page) {
+  state.page = page;
+  history.replaceState(null, '', `#${page}`);
+  render();
+  window.scrollTo({ top: 0 });
+}
+function render() {
+  if (!pagesFor().some((p) => p.id === state.page)) state.page = 'apps';
+  renderChrome();
+  const main = $('#main');
+  main.innerHTML = `<div class="fade-in">${pages[state.page]()}</div>`;
+  main.querySelectorAll('[data-app]').forEach((b) => {
+    b.onclick = () => { const [g, i] = b.dataset.app.split('|'); appSheet(g, Number(i)); };
+  });
+  const ps = $('#phoneServer');
+  if (ps) {
+    ps.style.display = matchMedia('(max-width: 820px)').matches ? 'flex' : 'none';
+    ps.onclick = (e) => { e.stopPropagation(); openServerMenu(ps); };
+  }
+  onScroll();
+}
+function onScroll() { $('#toolbar')?.classList.toggle('scrolled', window.scrollY > 40); }
+window.addEventListener('scroll', onScroll, { passive: true });
+window.addEventListener('resize', () => render());
+const start = location.hash.slice(1);
+if (PAGES.some((p) => p.id === start)) state.page = start;
+render();
+</script>
+</body>
+</html>

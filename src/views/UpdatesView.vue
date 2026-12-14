@@ -128,7 +128,7 @@ onUnmounted(() => clearInterval(clock));
 
     <EmptyState v-if="error && !data" error title="Could not check for updates" :text="error" />
     <template v-else-if="!data">
-      <div v-for="n in 3" :key="n" class="skeleton" style="height: 120px; border-radius: 16px"></div>
+      <div v-for="n in 3" :key="n" class="skeleton" style="height: 120px; border-radius: var(--r)"></div>
     </template>
 
     <section v-for="source in pending" :key="source.id" class="panel source">
