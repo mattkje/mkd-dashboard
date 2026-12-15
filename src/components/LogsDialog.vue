@@ -95,11 +95,11 @@ watch(lines, () => (following.value ? follow() : load()));
         <option :value="1000">1000 lines</option>
         <option :value="5000">5000 lines</option>
       </select>
-      <button type="button" class="btn small" :class="{ primary: following }" @click="toggleFollow">
+      <MkdButton size="sm" :variant="following ? 'primary' : 'secondary'" @click="toggleFollow">
         <span v-if="following" class="live"></span>{{ following ? 'Following' : 'Follow' }}
-      </button>
-      <button type="button" class="btn small" :disabled="loading || following" @click="load">{{ loading ? 'Loading…' : 'Refresh' }}</button>
-      <button type="button" class="btn small" @click="dialog.close()">Close</button>
+      </MkdButton>
+      <MkdButton size="sm" :disabled="loading || following" @click="load">{{ loading ? 'Loading…' : 'Refresh' }}</MkdButton>
+      <MkdButton size="sm" @click="dialog.close()">Close</MkdButton>
     </header>
     <p v-if="error" class="error-text">{{ error }}</p>
     <pre ref="output" class="output">{{ text || (following ? 'Waiting for log lines…' : '') }}</pre>

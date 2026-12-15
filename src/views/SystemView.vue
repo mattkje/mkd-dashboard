@@ -391,9 +391,9 @@ onUnmounted(() => {
                   <span class="muted small">{{ u.description }}<template v-if="u.failedAt"> · failed {{ dateTime(u.failedAt) }}<template v-if="u.atBoot">, at boot</template></template></span>
                 </div>
                 <div class="failed-actions">
-                  <button type="button" class="btn small" :disabled="u.retry?.running || unitBusy === u.unit" @click="unitAction(u, 'retry')">
+                  <MkdButton size="sm" :disabled="u.retry?.running || unitBusy === u.unit" @click="unitAction(u, 'retry')">
                     {{ u.retry?.running ? 'Retrying…' : 'Retry' }}
-                  </button>
+                  </MkdButton>
                   <ConfirmButton class="small" label="Dismiss" confirm="Clear without starting?" :disabled="u.retry?.running" @confirm="unitAction(u, 'reset')" />
                 </div>
               </div>
@@ -409,7 +409,7 @@ onUnmounted(() => {
                   </p>
                   <div class="fix-code">
                     <pre>{{ u.fix.text }}</pre>
-                    <button type="button" class="btn small" @click="copyText(u.fix.text)">Copy</button>
+                    <MkdButton size="sm" @click="copyText(u.fix.text)">Copy</MkdButton>
                   </div>
                 </div>
                 <details v-if="u.log" class="unit-log">
@@ -436,7 +436,7 @@ onUnmounted(() => {
               Not set up. Set <code>NTFY_URL</code>, or <code>TELEGRAM_BOT_TOKEN</code> and <code>TELEGRAM_CHAT_ID</code>,
               in <code>/etc/mkd-dashboard.env</code> and restart the dashboard.
             </p>
-            <button v-if="alerts.channels.length" type="button" class="btn small" @click="testAlert">Send test alert</button>
+            <MkdButton size="sm" v-if="alerts.channels.length" @click="testAlert">Send test alert</MkdButton>
             <ul v-if="alerts.recent.length" class="alerts">
               <li v-for="a in alerts.recent.slice(0, 8)" :key="a.t + a.title">
                 <i :class="a.level" :title="LEVEL_NAMES[a.level]"></i>

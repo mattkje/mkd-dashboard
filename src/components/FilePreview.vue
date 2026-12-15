@@ -31,8 +31,8 @@ defineExpose({ canPreview: (path) => Object.values(KINDS).some((re) => re.test(p
   <dialog ref="dialog" class="sheet preview" @close="emit('close')" @click.self="dialog.close()">
     <header class="sheet-head">
       <h3 :title="path">{{ path?.split('/').pop() }}</h3>
-      <a class="btn small" :href="downloadUrl" download>Download</a>
-      <button type="button" class="btn small" @click="dialog.close()">Close</button>
+      <MkdButton size="sm" :href="downloadUrl" download>Download</MkdButton>
+      <MkdButton size="sm" @click="dialog.close()">Close</MkdButton>
     </header>
     <div v-if="path" class="stage">
       <img v-if="kind === 'image'" :src="url" alt="">

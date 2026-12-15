@@ -68,9 +68,9 @@ function onCancel(e) {
   <dialog ref="dialog" class="sheet editor" @close="emit('close')" @cancel="onCancel" @keydown="onKeydown">
     <header class="sheet-head">
       <h3 :title="path">{{ path?.split('/').pop() }}<span v-if="dirty" class="muted"> · edited</span></h3>
-      <button type="button" class="btn small primary" :disabled="!dirty || saving" @click="save">{{ saving ? 'Saving…' : 'Save' }}</button>
+      <MkdButton size="sm" variant="primary" :disabled="!dirty || saving" @click="save">{{ saving ? 'Saving…' : 'Save' }}</MkdButton>
       <ConfirmButton v-if="dirty" class="small" label="Close" confirm="Discard changes?" @confirm="dialog.close()" />
-      <button v-else type="button" class="btn small" @click="dialog.close()">Close</button>
+      <MkdButton size="sm" v-else @click="dialog.close()">Close</MkdButton>
     </header>
     <p class="muted small path">{{ path }}</p>
     <p v-if="error" class="error-text">{{ error }}</p>

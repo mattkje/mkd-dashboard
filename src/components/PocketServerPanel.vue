@@ -142,9 +142,9 @@ onMounted(load);
             <label class="port small muted">Port <input v-model="form.port" class="input" type="number" min="1024" max="65535"></label>
           </div>
           <div class="actions">
-            <button type="button" class="btn small" :disabled="!changed || saving" @click="save">{{ saving ? 'Working…' : 'Save' }}</button>
-            <button type="button" class="btn small" :disabled="saving" @click="restart">Restart</button>
-            <button type="button" class="btn small" :disabled="saving" @click="load">Refresh</button>
+            <MkdButton size="sm" :disabled="!changed || saving" @click="save">{{ saving ? 'Working…' : 'Save' }}</MkdButton>
+            <MkdButton size="sm" :disabled="saving" @click="restart">Restart</MkdButton>
+            <MkdButton size="sm" :disabled="saving" @click="load">Refresh</MkdButton>
           </div>
           <p class="muted small note">Without “Stay awake” the server only answers while the phone is awake.</p>
         </div>
@@ -192,7 +192,7 @@ onMounted(load);
             <span class="muted small">{{ [`${s.files} file${s.files === 1 ? '' : 's'}`, bytes(s.size), dateTime(s.modified), !s.hasIndex && 'no index.html (shows a file list)'].filter(Boolean).join(' · ') }}</span>
           </div>
           <div class="row-actions">
-            <button v-if="!(info.home.kind === 'site' && info.home.site === s.name)" type="button" class="btn small" @click="setHome(s.name)">Make home page</button>
+            <MkdButton size="sm" v-if="!(info.home.kind === 'site' && info.home.site === s.name)" @click="setHome(s.name)">Make home page</MkdButton>
             <ConfirmButton label="Delete" danger class="small" @confirm="removeSite(s)" />
           </div>
         </div>

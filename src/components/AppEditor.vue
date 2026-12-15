@@ -59,8 +59,8 @@ function save() {
       <header class="sheet-head">
         <h3>{{ target?.app ? `Edit ${target.app.name}` : 'Add app' }}</h3>
         <ConfirmButton v-if="target?.app" class="small" label="Remove" confirm="Remove app?" danger @confirm="emit('remove'); dialog.close()" />
-        <button type="button" class="btn small" @click="dialog.close()">Cancel</button>
-        <button type="submit" class="btn small primary">{{ target?.app ? 'Done' : 'Add' }}</button>
+        <MkdButton size="sm" @click="dialog.close()">Cancel</MkdButton>
+        <MkdButton size="sm" variant="primary" type="submit">{{ target?.app ? 'Done' : 'Add' }}</MkdButton>
       </header>
 
       <div class="fields">

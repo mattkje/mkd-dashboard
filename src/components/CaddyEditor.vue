@@ -195,14 +195,15 @@ function onCancel(e) {
       <span v-if="loaded && raw === null" class="muted small count">{{ sites.length }} {{ sites.length === 1 ? 'site' : 'sites' }}</span>
       <span class="spacer"></span>
       <template v-if="loaded">
-        <button v-if="raw === null" type="button" class="btn small" @click="editRaw">Edit file</button>
-        <button v-else type="button" class="btn small" @click="doneRaw">Back to sites</button>
-        <button v-if="raw === null" type="button" class="btn small primary" @click="openForm(null)">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add site
-        </button>
+        <MkdButton size="sm" v-if="raw === null" @click="editRaw">Edit file</MkdButton>
+        <MkdButton size="sm" v-else @click="doneRaw">Back to sites</MkdButton>
+        <MkdButton v-if="raw === null" size="sm" variant="primary" @click="openForm(null)">
+          <template #icon><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></template>
+          Add site
+        </MkdButton>
       </template>
       <ConfirmButton v-if="dirty" class="small" label="Close" confirm="Discard changes?" @confirm="dialog.close()" />
-      <button v-else type="button" class="btn small" @click="dialog.close()">Close</button>
+      <MkdButton size="sm" v-else @click="dialog.close()">Close</MkdButton>
     </header>
 
     <pre v-if="error" class="output error-text err">{{ error }}</pre>
@@ -234,8 +235,8 @@ function onCancel(e) {
             </div>
           </div>
           <div class="site-actions">
-            <button type="button" class="btn small" @click="openForm(b)">Edit</button>
-            <button type="button" class="btn small" :title="b.disabled ? 'Turn this site back on' : 'Comment it out, keeping it in the file'" @click="toggle(b)">{{ b.disabled ? 'Enable' : 'Disable' }}</button>
+            <MkdButton size="sm" @click="openForm(b)">Edit</MkdButton>
+            <MkdButton size="sm" :title="b.disabled ? 'Turn this site back on' : 'Comment it out, keeping it in the file'" @click="toggle(b)">{{ b.disabled ? 'Enable' : 'Disable' }}</MkdButton>
             <ConfirmButton class="small" danger label="Remove" confirm="Remove?" @confirm="remove(b)" />
           </div>
         </li>
@@ -251,7 +252,7 @@ function onCancel(e) {
               <div class="site-addr">{{ b.kind === 'global' ? 'Global options' : b.address }}</div>
             </div>
             <div class="site-actions">
-              <button type="button" class="btn small" @click="openForm(b)">Edit</button>
+              <MkdButton size="sm" @click="openForm(b)">Edit</MkdButton>
             </div>
           </li>
         </ul>
@@ -264,8 +265,8 @@ function onCancel(e) {
       <label class="restart small" title="Restart Caddy after saving, so the change takes effect">
         <input v-model="restart" type="checkbox"> Restart Caddy
       </label>
-      <button type="button" class="btn small" :disabled="saving" @click="discard">Discard</button>
-      <button type="button" class="btn small primary" :disabled="saving" @click="save">{{ saving ? 'Checking…' : 'Save' }}</button>
+      <MkdButton size="sm" :disabled="saving" @click="discard">Discard</MkdButton>
+      <MkdButton size="sm" variant="primary" :disabled="saving" @click="save">{{ saving ? 'Checking…' : 'Save' }}</MkdButton>
     </footer>
 
     <!-- Add or edit one site. -->
@@ -322,8 +323,8 @@ function onCancel(e) {
 
         <p v-if="formError" class="error-text small">{{ formError }}</p>
         <footer class="form-actions">
-          <button type="button" class="btn small" @click="formDialog.close()">Cancel</button>
-          <button type="submit" class="btn small primary">{{ editing === 'new' ? 'Add' : 'Done' }}</button>
+          <MkdButton size="sm" @click="formDialog.close()">Cancel</MkdButton>
+          <MkdButton size="sm" variant="primary" type="submit">{{ editing === 'new' ? 'Add' : 'Done' }}</MkdButton>
         </footer>
       </form>
     </dialog>
