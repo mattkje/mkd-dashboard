@@ -556,10 +556,10 @@ onUnmounted(() => {
       </p>
 
       <div class="tools">
-        <button v-if="claude" type="button" class="btn small claude-btn" :title="tmux ? `New session running Claude Code (${ALT}+Shift+C)` : `Run Claude Code (${ALT}+Shift+C)`" @click="startClaude">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/></svg>
+        <MkdButton v-if="claude" size="sm" class="claude-btn" :title="tmux ? `New session running Claude Code (${ALT}+Shift+C)` : `Run Claude Code (${ALT}+Shift+C)`" @click="startClaude">
+          <template #icon><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/></svg></template>
           Claude
-        </button>
+        </MkdButton>
         <span class="sep"></span>
         <button type="button" class="tool" :title="`Copy selection (${IS_MAC ? '⌘C' : 'Ctrl+Shift+C'})`" aria-label="Copy selection" @pointerdown.prevent @click="copySelection">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></svg>
@@ -588,7 +588,7 @@ onUnmounted(() => {
       <div ref="container" class="terminal" @click="term.focus()" @mouseup="onMouseUp"></div>
       <div v-if="showOverlay" class="overlay">
         <p>{{ ended }}</p>
-        <button type="button" class="btn small primary" @click="reconnect">{{ tmux ? `Reconnect to ${current || 'a new session'}` : 'New shell' }}</button>
+        <MkdButton size="sm" variant="primary" @click="reconnect">{{ tmux ? `Reconnect to ${current || 'a new session'}` : 'New shell' }}</MkdButton>
       </div>
       <transition name="fade">
         <div v-if="flash" class="flash" role="status">{{ flash }}</div>
@@ -616,8 +616,8 @@ onUnmounted(() => {
     <dialog ref="textDialog" class="sheet text-sheet" @close="term.focus()">
       <header class="sheet-head">
         <h3>{{ current || 'Terminal' }} · text</h3>
-        <button type="button" class="btn small primary" :disabled="!text" @click="copyText(text)">Copy all</button>
-        <button type="button" class="btn small" @click="closeDialog(textDialog)">Close</button>
+        <MkdButton size="sm" variant="primary" :disabled="!text" @click="copyText(text)">Copy all</MkdButton>
+        <MkdButton size="sm" @click="closeDialog(textDialog)">Close</MkdButton>
       </header>
       <pre ref="textOutput" class="text-output">{{ textLoading ? 'Loading…' : text || 'Nothing here yet.' }}</pre>
     </dialog>
@@ -625,7 +625,7 @@ onUnmounted(() => {
     <dialog ref="helpDialog" class="sheet help-sheet" @close="term.focus()">
       <header class="sheet-head">
         <h3>Terminal shortcuts</h3>
-        <button type="button" class="btn small" @click="closeDialog(helpDialog)">Close</button>
+        <MkdButton size="sm" @click="closeDialog(helpDialog)">Close</MkdButton>
       </header>
       <dl class="shortcuts">
         <template v-for="[what, keys] in SHORTCUTS" :key="what">

@@ -224,10 +224,10 @@ watch(filter, (q) => { if (!q) results.value = null; });
         <button v-for="crumb in crumbs" :key="crumb.path" type="button" @click="go(crumb.path)">{{ crumb.name }}</button>
       </nav>
       <div class="actions">
-        <button type="button" class="btn small" :disabled="!listing?.parent" title="Up one folder" @click="go(listing.parent)">Up</button>
-        <button type="button" class="btn small" @click="go(listing?.home)">Home</button>
-        <button type="button" class="btn small" @click="creating = true">New folder</button>
-        <button type="button" class="btn small" @click="fileInput.click()">Upload</button>
+        <MkdButton size="sm" :disabled="!listing?.parent" title="Up one folder" @click="go(listing.parent)">Up</MkdButton>
+        <MkdButton size="sm" @click="go(listing?.home)">Home</MkdButton>
+        <MkdButton size="sm" @click="creating = true">New folder</MkdButton>
+        <MkdButton size="sm" @click="fileInput.click()">Upload</MkdButton>
         <input ref="fileInput" type="file" multiple hidden @change="onPick">
       </div>
     </header>
@@ -247,9 +247,9 @@ watch(filter, (q) => { if (!q) results.value = null; });
           @keydown.esc="clearSearch"
         >
       </label>
-      <button v-if="filter.trim()" type="button" class="btn small" :disabled="searching" @click="searchDeep">
+      <MkdButton v-if="filter.trim()" size="sm" :disabled="searching" @click="searchDeep">
         {{ searching ? 'Searching…' : 'Search subfolders' }}
-      </button>
+      </MkdButton>
       <label class="toggle small"><input v-model="showHidden" type="checkbox"> Hidden files</label>
     </div>
 
@@ -258,17 +258,17 @@ watch(filter, (q) => { if (!q) results.value = null; });
       <template v-if="moving">
         <form class="move" @submit.prevent="move">
           <input v-model="moveTo" class="input small" aria-label="Move to folder" autofocus>
-          <button type="submit" class="btn small primary">Move here</button>
-          <button type="button" class="btn small" @click="moving = false">Cancel</button>
+          <MkdButton size="sm" variant="primary" type="submit">Move here</MkdButton>
+          <MkdButton size="sm" @click="moving = false">Cancel</MkdButton>
         </form>
       </template>
       <template v-else>
-        <button v-if="selectedEntry" type="button" class="btn small mobile-only" @click="startRename(selectedEntry)">Rename</button>
-        <a v-if="selectedEntry && !selectedEntry.dir" class="btn small mobile-only" :href="downloadUrl(selectedEntry.path)" download>Download</a>
-        <a class="btn small" :href="zipUrl([...selected])">Download .zip</a>
-        <button type="button" class="btn small" @click="startMove">Move…</button>
+        <MkdButton size="sm" class="mobile-only" v-if="selectedEntry" @click="startRename(selectedEntry)">Rename</MkdButton>
+        <MkdButton v-if="selectedEntry && !selectedEntry.dir" size="sm" class="mobile-only" :href="downloadUrl(selectedEntry.path)" download>Download</MkdButton>
+        <MkdButton size="sm" :href="zipUrl([...selected])">Download .zip</MkdButton>
+        <MkdButton size="sm" @click="startMove">Move…</MkdButton>
         <ConfirmButton class="small" label="Delete" :confirm="`Delete ${selected.size}?`" danger @confirm="remove([...selected])" />
-        <button type="button" class="btn small" @click="selected = new Set()">Clear</button>
+        <MkdButton size="sm" @click="selected = new Set()">Clear</MkdButton>
       </template>
     </div>
 
@@ -279,7 +279,7 @@ watch(filter, (q) => { if (!q) results.value = null; });
     </ul>
 
     <EmptyState v-if="error" error title="Can’t open this folder" :text="error">
-      <button type="button" class="btn small" @click="go(listing?.home || '/')">Go home</button>
+      <MkdButton size="sm" @click="go(listing?.home || '/')">Go home</MkdButton>
     </EmptyState>
     <div v-else-if="!listing" class="skeleton" style="height: 420px; border-radius: var(--r)"></div>
 
@@ -311,10 +311,10 @@ watch(filter, (q) => { if (!q) results.value = null; });
         <span class="muted small date">{{ dateTime(entry.mtime) }}</span>
         <span class="muted small mode">{{ entry.mode }}</span>
         <div class="row-actions">
-          <a class="btn small" :href="entry.dir ? zipUrl([entry.path]) : downloadUrl(entry.path)" :download="entry.dir ? null : ''">
+          <MkdButton size="sm" :href="entry.dir ? zipUrl([entry.path]) : downloadUrl(entry.path)" :download="entry.dir ? null : ''">
             {{ entry.dir ? 'Zip' : 'Download' }}
-          </a>
-          <button type="button" class="btn small" @click="startRename(entry)">Rename</button>
+          </MkdButton>
+          <MkdButton size="sm" @click="startRename(entry)">Rename</MkdButton>
           <ConfirmButton class="small" label="Delete" :confirm="entry.dir ? 'Delete folder and contents?' : 'Delete?'" danger @confirm="remove([entry.path])" />
         </div>
       </div>

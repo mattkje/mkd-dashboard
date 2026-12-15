@@ -104,9 +104,9 @@ onUnmounted(() => clearInterval(clock));
         </template>
       </p>
       <div class="actions">
-        <button type="button" class="btn small" :disabled="jobRunning || checking" @click="refresh">
+        <MkdButton size="sm" :disabled="jobRunning || checking" @click="refresh">
           {{ checking ? 'Checking…' : 'Check now' }}
-        </button>
+        </MkdButton>
         <ConfirmButton
           class="small primary"
           :label="`Update everything${allCount ? ` (${allCount})` : ''}`"

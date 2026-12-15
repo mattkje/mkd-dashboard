@@ -204,9 +204,9 @@ onUnmounted(() => {
       <template v-if="draft">
         <input v-model="draft.title" class="input title-input" aria-label="Dashboard title">
         <div class="actions">
-          <button type="button" class="btn small" @click="addGroup">Add group</button>
-          <button type="button" class="btn small" @click="draft = null">Cancel</button>
-          <button type="button" class="btn small primary" :disabled="saving" @click="saveDraft">{{ saving ? 'Saving…' : 'Save' }}</button>
+          <MkdButton size="sm" @click="addGroup">Add group</MkdButton>
+          <MkdButton size="sm" @click="draft = null">Cancel</MkdButton>
+          <MkdButton size="sm" variant="primary" :disabled="saving" @click="saveDraft">{{ saving ? 'Saving…' : 'Save' }}</MkdButton>
         </div>
       </template>
       <template v-else>
@@ -229,9 +229,9 @@ onUnmounted(() => {
             >
             <kbd>/</kbd>
           </label>
-          <button v-if="state.config" type="button" class="icon-btn" title="Edit apps" aria-label="Edit apps" @click="startEditing">
+          <MkdIconButton v-if="state.config" label="Edit apps" @click="startEditing">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg>
-          </button>
+          </MkdIconButton>
         </div>
       </template>
     </header>
@@ -261,8 +261,8 @@ onUnmounted(() => {
     >
       <h2 v-if="draft" class="group-edit">
         <input v-model="group.name" class="input small" aria-label="Group name">
-        <button type="button" class="btn small" :disabled="gi === 0" title="Move up" @click="moveGroup(gi, -1)">↑</button>
-        <button type="button" class="btn small" :disabled="gi === groups.length - 1" title="Move down" @click="moveGroup(gi, 1)">↓</button>
+        <MkdButton size="sm" :disabled="gi === 0" title="Move up" @click="moveGroup(gi, -1)">↑</MkdButton>
+        <MkdButton size="sm" :disabled="gi === groups.length - 1" title="Move down" @click="moveGroup(gi, 1)">↓</MkdButton>
         <ConfirmButton class="small" label="Delete group" :confirm="group.apps.length ? `Delete with ${group.apps.length} apps?` : 'Delete?'" danger @confirm="draft.groups.splice(gi, 1)" />
       </h2>
       <h2 v-else>

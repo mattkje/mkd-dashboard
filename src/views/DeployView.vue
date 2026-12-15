@@ -110,7 +110,7 @@ onMounted(load);
   <div class="deploy">
     <header class="page-head">
       <p class="muted">Builds from Gitea. A tag with a release build is downloaded; anything else is built on this dashboard’s machine, then installed on the server. A failed health check puts the previous build back.</p>
-      <button type="button" class="btn small" :disabled="jobRunning" @click="load">Refresh</button>
+      <MkdButton size="sm" :disabled="jobRunning" @click="load">Refresh</MkdButton>
     </header>
 
     <JobOutput ref="jobOutput" class="panel" url="/api/deploy/job" @running="jobRunning = $event" @done="load" />

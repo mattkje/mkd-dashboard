@@ -361,14 +361,14 @@ onUnmounted(() => { clearInterval(statusTimer); window.removeEventListener('keyd
         </div>
       </div>
       <div v-if="isUvc && hasControls" class="quick">
-        <button type="button" class="btn small" @click="act('screen-off', 'Screen off')">Screen off</button>
-        <button type="button" class="btn small" @click="act('screen-on', 'Screen on')">Screen on</button>
+        <MkdButton size="sm" @click="act('screen-off', 'Screen off')">Screen off</MkdButton>
+        <MkdButton size="sm" @click="act('screen-on', 'Screen on')">Screen on</MkdButton>
         <ConfirmButton label="Quit apps" class="small" @confirm="act('quit-all', 'Closed the running apps')" />
         <ConfirmButton label="Reboot" danger class="small" @confirm="act('reboot', 'Rebooting')" />
       </div>
       <div v-else-if="isPs" class="quick">
-        <button type="button" class="btn small" :disabled="busy === 'wake' || !device?.paired || !device?.online || device?.awake"
-          :title="!device?.paired ? 'Pair it for Remote Play first' : device?.awake ? 'Already on' : 'Turn it on from rest mode'" @click="act('wake', 'Waking it up (takes about 20 s)')">Wake</button>
+        <MkdButton size="sm" :disabled="busy === 'wake' || !device?.paired || !device?.online || device?.awake"
+          :title="!device?.paired ? 'Pair it for Remote Play first' : device?.awake ? 'Already on' : 'Turn it on from rest mode'" @click="act('wake', 'Waking it up (takes about 20 s)')">Wake</MkdButton>
         <ConfirmButton v-if="device?.paired && device?.awake" label="Rest mode" class="small" @confirm="act('rest', 'Going into rest mode')" />
       </div>
       <div v-else-if="isUvc || device?.web" class="quick"></div>
@@ -378,11 +378,11 @@ onUnmounted(() => { clearInterval(statusTimer); window.removeEventListener('keyd
         <ConfirmButton label="Reboot" danger class="small" :disabled="!device?.online" @confirm="act('reboot', 'Rebooting')" />
       </div>
       <div v-else class="quick">
-        <button type="button" class="btn small" :disabled="busy === 'wake' || !device?.online" @click="act('wake', 'Woke it up')">Wake</button>
-        <button type="button" class="btn small" :disabled="busy === 'sleep' || !device?.online" @click="act('sleep', 'Put it to sleep')">Sleep</button>
-        <button v-if="isHeadset" type="button" class="btn small" :disabled="!device?.online" title="Pretends the headset is worn, so it stays awake on the desk" @click="act('stay-awake', 'Stays awake off-head')">Stay awake</button>
-        <button v-if="isHeadset" type="button" class="btn small" :disabled="!device?.online" @click="act('normal-sleep', 'Sleeps normally again')">Normal sleep</button>
-        <button v-if="device?.via === 'usb'" type="button" class="btn small" :disabled="busy === 'wireless'" title="Lets you unplug the cable (until the device reboots)" @click="act('wireless')">Wireless adb</button>
+        <MkdButton size="sm" :disabled="busy === 'wake' || !device?.online" @click="act('wake', 'Woke it up')">Wake</MkdButton>
+        <MkdButton size="sm" :disabled="busy === 'sleep' || !device?.online" @click="act('sleep', 'Put it to sleep')">Sleep</MkdButton>
+        <MkdButton size="sm" v-if="isHeadset" :disabled="!device?.online" title="Pretends the headset is worn, so it stays awake on the desk" @click="act('stay-awake', 'Stays awake off-head')">Stay awake</MkdButton>
+        <MkdButton size="sm" v-if="isHeadset" :disabled="!device?.online" @click="act('normal-sleep', 'Sleeps normally again')">Normal sleep</MkdButton>
+        <MkdButton size="sm" v-if="device?.via === 'usb'" :disabled="busy === 'wireless'" title="Lets you unplug the cable (until the device reboots)" @click="act('wireless')">Wireless adb</MkdButton>
         <ConfirmButton label="Reboot" danger class="small" :disabled="!device?.online" @confirm="act('reboot', 'Rebooting')" />
       </div>
     </section>
@@ -435,8 +435,8 @@ onUnmounted(() => { clearInterval(statusTimer); window.removeEventListener('keyd
           </li>
         </ol>
         <div class="row">
-          <button type="button" class="btn small primary" :disabled="busy === 'pair' || !pairForm.account.trim() || pairForm.pin.replace(/\D/g, '').length !== 8" @click="pair">{{ busy === 'pair' ? 'Pairing…' : 'Pair' }}</button>
-          <button v-if="status.paired" type="button" class="btn small" @click="pairOpen = false">Cancel</button>
+          <MkdButton size="sm" variant="primary" :disabled="busy === 'pair' || !pairForm.account.trim() || pairForm.pin.replace(/\D/g, '').length !== 8" @click="pair">{{ busy === 'pair' ? 'Pairing…' : 'Pair' }}</MkdButton>
+          <MkdButton size="sm" v-if="status.paired" @click="pairOpen = false">Cancel</MkdButton>
         </div>
       </section>
       <p v-else-if="status && isPs" class="muted small">Paired for Remote Play. <a href="#" @click.prevent="pairOpen = true">Pair again</a></p>
@@ -519,7 +519,7 @@ onUnmounted(() => { clearInterval(statusTimer); window.removeEventListener('keyd
       <section v-if="status && device?.features?.includes('screen')" class="panel peek">
         <h3>Screen <span class="muted sub">· snapshot</span></h3>
         <img :src="shotUrl" alt="What the device shows" class="shot" @click="go('screen')">
-        <div class="actions"><button type="button" class="btn small" @click="shotKey = Date.now()">Refresh</button><button type="button" class="btn small" @click="go('screen')">Watch live</button></div>
+        <div class="actions"><MkdButton size="sm" @click="shotKey = Date.now()">Refresh</MkdButton><MkdButton size="sm" @click="go('screen')">Watch live</MkdButton></div>
       </section>
     </template>
 
@@ -534,7 +534,7 @@ onUnmounted(() => { clearInterval(statusTimer); window.removeEventListener('keyd
           <button type="button" :class="{ on: eye === 'left' }" @click="eye = 'left'">One eye</button>
           <button type="button" :class="{ on: eye === 'both' }" @click="eye = 'both'">Both eyes</button>
         </div>
-        <a class="btn small" :href="`${base}/screen?eye=${eye}`" :download="`${device?.name || 'screen'}.jpg`">Save screenshot</a>
+        <MkdButton size="sm" :href="`${base}/screen?eye=${eye}`" :download="`${device?.name || 'screen'}.jpg`">Save screenshot</MkdButton>
       </div>
       <div class="screen-row" :class="{ 'with-remote': hasRemote, 'with-pad': hasControls }">
         <div v-if="hasScreen" class="stage" :class="{ tappable: hasControls }" :title="hasControls ? 'Click to tap the touchscreen' : ''">
@@ -625,10 +625,10 @@ onUnmounted(() => { clearInterval(statusTimer); window.removeEventListener('keyd
       <form class="cmd-row" @submit.prevent="runCommand()">
         <span class="prompt mono">{{ isSsh ? 'sh' : 'adb shell' }}</span>
         <input v-model="command" class="input mono" placeholder="e.g. pm list packages -3" autocomplete="off" spellcheck="false">
-        <button type="submit" class="btn primary" :disabled="running || !command.trim()">{{ running ? 'Running…' : 'Run' }}</button>
+        <MkdButton variant="primary" type="submit" :disabled="running || !command.trim()">{{ running ? 'Running…' : 'Run' }}</MkdButton>
       </form>
       <div class="presets">
-        <button v-for="[label, cmd] in (isSsh ? SSH_PRESETS : PRESETS)" :key="label" type="button" class="btn small" :title="cmd" :disabled="running" @click="runCommand(cmd)">{{ label }}</button>
+        <MkdButton size="sm" v-for="[label, cmd] in (isSsh ? SSH_PRESETS : PRESETS)" :key="label" :title="cmd" :disabled="running" @click="runCommand(cmd)">{{ label }}</MkdButton>
       </div>
       <div v-for="r in runs" :key="r.at" class="panel run">
         <div class="run-head">
@@ -651,7 +651,7 @@ onUnmounted(() => { clearInterval(statusTimer); window.removeEventListener('keyd
       <div class="apps-bar">
         <input v-model="appFilter" class="input" placeholder="Filter apps" spellcheck="false">
         <label v-if="!isUvc" class="check small"><input v-model="showSystem" type="checkbox"> {{ isSsh ? 'System packages' : 'System apps' }}</label>
-        <button type="button" class="btn small" @click="loadApps">Refresh</button>
+        <MkdButton size="sm" @click="loadApps">Refresh</MkdButton>
       </div>
       <p v-if="appsError" class="banner bad">{{ appsError }}</p>
       <div v-if="!apps" class="skeleton" style="height: 240px"></div>
@@ -665,15 +665,15 @@ onUnmounted(() => { clearInterval(statusTimer); window.removeEventListener('keyd
             </span>
           </div>
           <div v-if="a.kind === 'vita'" class="app-actions">
-            <button type="button" class="btn small" :disabled="appBusy !== ''" @click="appAction(a, 'launch', `Started ${a.name}`)">Open</button>
-            <button type="button" class="btn small" :disabled="appBusy !== ''" @click="appAction(a, 'quit', `Closed ${a.name}`)">Quit</button>
+            <MkdButton size="sm" :disabled="appBusy !== ''" @click="appAction(a, 'launch', `Started ${a.name}`)">Open</MkdButton>
+            <MkdButton size="sm" :disabled="appBusy !== ''" @click="appAction(a, 'quit', `Closed ${a.name}`)">Quit</MkdButton>
           </div>
           <div v-else-if="isSsh" class="app-actions">
             <ConfirmButton v-if="a.kind === 'deb' && !a.system" label="Uninstall" danger :disabled="appBusy !== ''" @confirm="appAction(a, 'uninstall', `Removed ${a.package}`)" />
           </div>
           <div v-else class="app-actions">
-            <button type="button" class="btn small" :disabled="appBusy !== '' || a.disabled" @click="appAction(a, 'launch', `Opened ${a.package}`)">Open</button>
-            <button type="button" class="btn small" :disabled="appBusy !== ''" @click="appAction(a, 'stop', `Stopped ${a.package}`)">Stop</button>
+            <MkdButton size="sm" :disabled="appBusy !== '' || a.disabled" @click="appAction(a, 'launch', `Opened ${a.package}`)">Open</MkdButton>
+            <MkdButton size="sm" :disabled="appBusy !== ''" @click="appAction(a, 'stop', `Stopped ${a.package}`)">Stop</MkdButton>
             <ConfirmButton label="Clear data" confirm="Clear all its data?" :disabled="appBusy !== ''" @confirm="appAction(a, 'clear', `Cleared ${a.package}`)" />
             <ConfirmButton v-if="!a.system" label="Uninstall" danger :disabled="appBusy !== ''" @confirm="appAction(a, 'uninstall', `Uninstalled ${a.package}`)" />
             <ConfirmButton v-else :label="a.disabled ? 'Enable' : 'Disable'" :danger="!a.disabled" :disabled="appBusy !== ''" @confirm="appAction(a, a.disabled ? 'enable' : 'disable', `${a.disabled ? 'Enabled' : 'Disabled'} ${a.package}`)" />
@@ -690,7 +690,7 @@ onUnmounted(() => { clearInterval(statusTimer); window.removeEventListener('keyd
           <button v-for="c in crumbs" :key="c.path" type="button" @click="loadFiles(c.path)">{{ c.name }}</button>
         </div>
         <div class="actions">
-          <button type="button" class="btn small" @click="newFolder">New folder</button>
+          <MkdButton size="sm" @click="newFolder">New folder</MkdButton>
           <label class="btn small" :class="{ disabled: fileBusy }">{{ fileBusy ? 'Uploading…' : 'Upload' }}<input type="file" multiple hidden @change="uploadFiles"></label>
         </div>
       </div>

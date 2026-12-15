@@ -91,7 +91,7 @@ onUnmounted(() => clearInterval(timer));
       <p class="muted">
         <template v-if="containers">{{ containers.filter((c) => c.state === 'running').length }} of {{ containers.length }} containers running</template>
       </p>
-      <button type="button" class="btn small" @click="load(); loadStats()">Refresh</button>
+      <MkdButton size="sm" @click="load(); loadStats()">Refresh</MkdButton>
     </header>
 
     <JobOutput ref="jobOutput" class="panel job-panel" hide-finished @running="jobRunning = $event" @done="load" />
@@ -106,8 +106,8 @@ onUnmounted(() => clearInterval(timer));
         <div v-if="g.project" class="actions">
           <span v-if="busy[`project:${g.project}`]" class="muted small">{{ busy[`project:${g.project}`] }}…</span>
           <template v-else>
-            <button v-if="g.running < g.containers.length" type="button" class="btn small" @click="act(`project:${g.project}`, `/api/docker/projects/${g.project}/start`, 'start', g.project)">Start all</button>
-            <button v-if="g.running" type="button" class="btn small" @click="act(`project:${g.project}`, `/api/docker/projects/${g.project}/restart`, 'restart', g.project)">Restart all</button>
+            <MkdButton size="sm" v-if="g.running < g.containers.length" @click="act(`project:${g.project}`, `/api/docker/projects/${g.project}/start`, 'start', g.project)">Start all</MkdButton>
+            <MkdButton size="sm" v-if="g.running" @click="act(`project:${g.project}`, `/api/docker/projects/${g.project}/restart`, 'restart', g.project)">Restart all</MkdButton>
             <ConfirmButton v-if="g.running" class="small" label="Stop all" confirm="Stop the whole stack?" danger @confirm="act(`project:${g.project}`, `/api/docker/projects/${g.project}/stop`, 'stop', g.project)" />
             <ConfirmButton class="small" label="Update stack" confirm="Pull and recreate all?" :disabled="jobRunning" @confirm="update(g.containers[0], true)" />
           </template>
@@ -133,9 +133,9 @@ onUnmounted(() => clearInterval(timer));
           <div class="actions">
             <span v-if="busy[c.id]" class="muted small">{{ busy[c.id] }}…</span>
             <template v-else>
-              <button v-if="c.state !== 'running'" type="button" class="btn small" @click="act(c.id, `/api/docker/${c.id}/start`, 'start', c.name)">Start</button>
+              <MkdButton size="sm" v-if="c.state !== 'running'" @click="act(c.id, `/api/docker/${c.id}/start`, 'start', c.name)">Start</MkdButton>
               <template v-else>
-                <button type="button" class="btn small" @click="act(c.id, `/api/docker/${c.id}/restart`, 'restart', c.name)">Restart</button>
+                <MkdButton size="sm" @click="act(c.id, `/api/docker/${c.id}/restart`, 'restart', c.name)">Restart</MkdButton>
                 <ConfirmButton class="small" label="Stop" danger @confirm="act(c.id, `/api/docker/${c.id}/stop`, 'stop', c.name)" />
               </template>
               <ConfirmButton
@@ -147,7 +147,7 @@ onUnmounted(() => clearInterval(timer));
                 @confirm="update(c, false)"
               />
             </template>
-            <button type="button" class="btn small" @click="openLogs(c.name, `/api/docker/${c.id}/logs`)">Logs</button>
+            <MkdButton size="sm" @click="openLogs(c.name, `/api/docker/${c.id}/logs`)">Logs</MkdButton>
           </div>
         </div>
       </div>

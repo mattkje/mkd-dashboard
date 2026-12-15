@@ -29,7 +29,7 @@ onUnmounted(() => clearInterval(timer));
         <h1 class="title">Devices</h1>
         <p class="muted small">Headsets, consoles, cameras and Apple TVs this machine can reach.</p>
       </div>
-      <button type="button" class="btn small" @click="refresh">Refresh</button>
+      <MkdButton size="sm" @click="refresh">Refresh</MkdButton>
     </div>
 
     <div v-if="!devices.saved" class="list">
