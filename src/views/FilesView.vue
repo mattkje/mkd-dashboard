@@ -1,7 +1,7 @@
 <script setup>
 import { computed, nextTick, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import ConfirmButton from '../components/ConfirmButton.vue';
+import { MkdConfirmButton as ConfirmButton } from 'mkd-ui';
 import EmptyState from '../components/EmptyState.vue';
 import FileEditor from '../components/FileEditor.vue';
 import FilePreview from '../components/FilePreview.vue';

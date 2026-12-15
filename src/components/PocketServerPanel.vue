@@ -1,6 +1,6 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue';
-import ConfirmButton from './ConfirmButton.vue';
+import { MkdConfirmButton as ConfirmButton } from 'mkd-ui';
 import { getJson, post, upload } from '../api.js';
 import { bytes, dateTime } from '../format.js';
 import { attempt, toast } from '../toast.js';

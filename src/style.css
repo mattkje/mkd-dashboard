@@ -74,6 +74,35 @@
 
 :root[data-theme="light"] { color-scheme: light; }
 
+/* Bridge mkd-ui's design tokens onto the dashboard's palette so every Mkd* component
+   adopts this app's colours, radii, shadows and font — in both light and dark. Because
+   the soft/derived --mkd-* tokens reference these base ones via var(), remapping the base
+   tokens is enough; dark mode follows automatically (the dashboard tokens already switch). */
+:root {
+  --mkd-bg: var(--bg);
+  --mkd-side: var(--side);
+  --mkd-card: var(--card);
+  --mkd-hover: var(--hover);
+  --mkd-text: var(--text);
+  --mkd-muted: var(--muted);
+  --mkd-line: var(--line);
+  --mkd-line-strong: var(--line-strong);
+  --mkd-menu: var(--menu);
+  --mkd-up: var(--up);
+  --mkd-down: var(--down);
+  --mkd-warn: var(--warn);
+  --mkd-primary: var(--primary);
+  --mkd-primary-hover: var(--primary-hover);
+  --mkd-accent: var(--accent);
+  --mkd-focus: var(--focus);
+  --mkd-r: var(--r);
+  --mkd-r-sm: var(--r-sm);
+  --mkd-shadow-soft: var(--shadow-soft);
+  --mkd-shadow-btn: var(--shadow-btn);
+  --mkd-shadow-pop: var(--shadow);
+  --mkd-font-sans: "Inter Variable", Inter, -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif;
+}
+
 * { box-sizing: border-box; }
 
 [hidden] { display: none !important; }

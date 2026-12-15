@@ -1,6 +1,6 @@
 <script setup>
 import { computed, onMounted, onUnmounted, reactive, ref } from 'vue';
-import ConfirmButton from '../components/ConfirmButton.vue';
+import { MkdConfirmButton as ConfirmButton } from 'mkd-ui';
 import EmptyState from '../components/EmptyState.vue';
 import JobOutput from '../components/JobOutput.vue';
 import { getJson, post } from '../api.js';

@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { RouterLink } from 'vue-router';
-import ConfirmButton from '../components/ConfirmButton.vue';
+import { MkdConfirmButton as ConfirmButton } from 'mkd-ui';
 import ControlTile from '../components/ControlTile.vue';
 import EmptyState from '../components/EmptyState.vue';
 import JobOutput from '../components/JobOutput.vue';

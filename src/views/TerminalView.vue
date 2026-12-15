@@ -5,7 +5,7 @@ import { FitAddon } from '@xterm/addon-fit';
 import { ClipboardAddon } from '@xterm/addon-clipboard';
 import { WebLinksAddon } from '@xterm/addon-web-links';
 import '@xterm/xterm/css/xterm.css';
-import ConfirmButton from '../components/ConfirmButton.vue';
+import { MkdConfirmButton as ConfirmButton } from 'mkd-ui';
 import { getJson, post } from '../api.js';
 import { state } from '../store.js';
 import { attempt, toast } from '../toast.js';

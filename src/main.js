@@ -3,6 +3,8 @@ import { createRouter, createWebHistory } from 'vue-router';
 import App from './App.vue';
 import AppsView from './views/AppsView.vue';
 import { state } from './store.js';
+import MkdUI from 'mkd-ui';
+import 'mkd-ui/style.css';
 import '@fontsource-variable/inter';
 import './style.css';
 
@@ -27,6 +29,7 @@ const router = createRouter({
     { path: '/s/:server/files', component: () => import('./views/FilesView.vue'), meta: { title: 'Files' } },
     { path: '/s/:server/terminal', component: () => import('./views/TerminalView.vue'), meta: { title: 'Terminal' } },
     { path: '/s/:server/deploy', component: () => import('./views/DeployView.vue'), meta: { title: 'Deploy' } },
+    { path: '/s/:server/network', component: () => import('./views/NetworkView.vue'), meta: { title: 'Network' } },
     { path: '/:rest(.*)*', redirect: '/' },
   ],
 });
@@ -44,4 +47,4 @@ router.beforeEach((to) => {
   }
 });
 
-createApp(App).use(router).mount('#app');
+createApp(App).use(router).use(MkdUI).mount('#app');

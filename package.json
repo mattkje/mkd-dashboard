@@ -11,6 +11,7 @@
     "@xterm/addon-fit": "^0.10.0",
     "@xterm/addon-web-links": "^0.11.0",
     "@xterm/xterm": "^5.5.0",
+    "mkd-ui": "github:mattkje/mkd-ui#v0.3.0",
     "vue": "^3.5.44",
     "vue-router": "^5.4.0",
     "ws": "^8.22.0"

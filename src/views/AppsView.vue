@@ -3,7 +3,7 @@ import { computed, onMounted, onUnmounted, ref } from 'vue';
 import AppCard from '../components/AppCard.vue';
 import CecilPanel from '../components/CecilPanel.vue';
 import AppEditor from '../components/AppEditor.vue';
-import ConfirmButton from '../components/ConfirmButton.vue';
+import { MkdConfirmButton as ConfirmButton } from 'mkd-ui';
 import EmptyState from '../components/EmptyState.vue';
 import { getJson, post, refreshStatus } from '../api.js';
 import { appUrl, searchText } from '../apps.js';

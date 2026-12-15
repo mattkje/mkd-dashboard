@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
-import ConfirmButton from '../components/ConfirmButton.vue';
+import { MkdConfirmButton as ConfirmButton } from 'mkd-ui';
 import DeviceTerminal from '../components/DeviceTerminal.vue';
 import EmptyState from '../components/EmptyState.vue';
 import PocketServerPanel from '../components/PocketServerPanel.vue';

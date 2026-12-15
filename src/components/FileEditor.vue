@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref, watch } from 'vue';
-import ConfirmButton from './ConfirmButton.vue';
+import { MkdConfirmButton as ConfirmButton } from 'mkd-ui';
 import { getJson, post } from '../api.js';
 import { toast } from '../toast.js';
 

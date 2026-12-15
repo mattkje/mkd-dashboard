@@ -2,13 +2,14 @@
 import { onMounted, ref } from 'vue';
 import { post } from '../api.js';
 import { state } from '../store.js';
+import { MkdLoginCard, MkdInput, MkdButton } from 'mkd-ui';
 
 const password = ref('');
 const error = ref('');
 const busy = ref(false);
 const input = ref(null);
 
-onMounted(() => input.value?.focus());
+onMounted(() => input.value?.$el?.querySelector('input')?.focus());
 
 async function login() {
   error.value = '';
@@ -19,7 +20,7 @@ async function login() {
     state.session.authed = true;
   } catch (err) {
     error.value = err.message;
-    input.value.select();
+    input.value?.$el?.querySelector('input')?.select();
   } finally {
     busy.value = false;
   }
@@ -27,46 +28,33 @@ async function login() {
 </script>
 
 <template>
-  <main class="login-page">
-    <form class="login-card" @submit.prevent="login">
-      <img src="/logo.svg" alt="" class="login-mark">
-      <h1>MKD</h1>
-      <p class="muted">Sign in to the control panel</p>
-      <p v-if="!state.session.enabled" class="error-text">Login is disabled: ADMIN_PASSWORD is not set on the server.</p>
-      <template v-else>
-        <input
-          ref="input"
-          v-model="password"
-          class="input"
-          type="password"
-          placeholder="Password"
-          aria-label="Password"
-          autocomplete="current-password"
-          required
-        >
-        <button type="submit" class="btn primary" :disabled="busy || !password">{{ busy ? 'Signing in…' : 'Sign in' }}</button>
-        <p class="error-text" role="alert">{{ error }}</p>
-      </template>
-    </form>
-  </main>
+  <MkdLoginCard
+    class="login-page"
+    title="MKD"
+    subtitle="Sign in to the control panel"
+    @submit="login"
+  >
+    <template #logo><img src="/logo.svg" alt=""></template>
+
+    <p v-if="!state.session.enabled" class="error-text">Login is disabled: ADMIN_PASSWORD is not set on the server.</p>
+    <template v-else>
+      <MkdInput
+        ref="input"
+        v-model="password"
+        type="password"
+        placeholder="Password"
+        label="Password"
+        autocomplete="current-password"
+        :error="error || undefined"
+      />
+      <MkdButton type="submit" variant="primary" block :loading="busy" :disabled="!password">
+        {{ busy ? 'Signing in…' : 'Sign in' }}
+      </MkdButton>
+    </template>
+  </MkdLoginCard>
 </template>
 
 <style scoped>
-.login-page { display: grid; place-items: center; min-height: calc(100vh - 112px); }
-.login-card {
-  display: grid;
-  gap: 12px;
-  width: min(340px, 100%);
-  padding: 32px 28px 20px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--card);
-  box-shadow: var(--shadow);
-  text-align: center;
-}
-.login-mark { width: 52px; height: 52px; margin: 0 auto 4px; }
-h1 { margin: 0; font-size: 24px; }
-.muted { margin: -8px 0 8px; }
-.btn.primary { height: 40px; }
-.error-text { min-height: 1.4em; margin: 0; }
+.login-page { min-height: calc(100vh - 112px); }
+.error-text { min-height: 1.4em; margin: 0; color: var(--down); font-size: 13px; text-align: center; }
 </style>

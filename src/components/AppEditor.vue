@@ -1,6 +1,6 @@
 <script setup>
 import { computed, reactive, ref, watch } from 'vue';
-import ConfirmButton from './ConfirmButton.vue';
+import { MkdConfirmButton as ConfirmButton } from 'mkd-ui';
 import { colorFor, iconSrc } from '../apps.js';
 
 // Edits one app of the draft config. target: { app, groupIndex } (app is null for a new one), or null when closed.
