@@ -28,6 +28,8 @@ const ROUTES = [
   /^\/api\/files(\/\w+)?$/,
   /^\/api\/caddy$/,
   /^\/api\/deploy(\/[\w-]+\/(install|rollback))?$/,
+  /^\/api\/lan(\/scan|\/devices\/[\w.-]+\/\w+)?$/,
+  /^\/api\/lan\/web\/[\d.]+\/\d+(\/.*)?$/,
 ];
 
 const digest = (value) => crypto.createHash('sha256').update(String(value)).digest();

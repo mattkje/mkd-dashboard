@@ -25,7 +25,7 @@ const NAV = [
   // Only other servers that have projects in deploy.json.
   { to: '/deploy', label: 'Deploy', remote: 'deploy', remoteOnly: true, icon: 'M12 3l4 4h-3v6h-2V7H8zM5 14v5h14v-5' },
   // Devices plugged into (or paired with) this machine over adb.
-  { to: '/network', label: 'Network', icon: 'M12 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM5 17a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM19 17a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM12 7v5M12 12l-6 5M12 12l6 5' },
+  { to: '/network', label: 'Network', remote: 'lan', icon: 'M12 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM5 17a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM19 17a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM12 7v5M12 12l-6 5M12 12l6 5' },
   { to: '/devices', label: 'Devices', icon: 'M3 9a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3h-3l-2-3h-2l-2 3H6a3 3 0 0 1-3-3zM8 11.5h.01M16 11.5h.01' },
 ];
 

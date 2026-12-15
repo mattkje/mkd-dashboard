@@ -50,6 +50,8 @@ function list() {
     host: new URL(s.url).hostname,
     terminal: Boolean(s.ssh),
     deploy: deployable.has(s.id),
+    // "lan": true in servers.json once that agent runs a version with the LAN scanner (and has nmap).
+    lan: Boolean(s.lan),
   }));
   // The camera used to be listed here as a "web" server; it's a device now (devices.json "web").
   return servers;

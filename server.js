@@ -31,6 +31,8 @@ const devices = require('./server/devices');
 const pocketserver = require('./server/pocketserver');
 const deploy = require('./server/deploy');
 const tailscale = require('./server/tailscale');
+const lan = require('./server/lan');
+const lanweb = require('./server/lanweb');
 const cecil = require('./server/cecil');
 const { HttpError, sendJson } = require('./server/http');
 
@@ -115,6 +117,14 @@ const routes = [
   )],
 
   ['GET', /^\/api\/tailscale$/, () => tailscale.status()],
+  // The local network: scan for devices, then act on one (see server/lan.js).
+  ['GET', /^\/api\/lan$/, () => lan.overview()],
+  ['POST', /^\/api\/lan\/scan$/, () => lan.startScan()],
+  ['POST', /^\/api\/lan\/devices\/([\w.-]+)\/label$/, (req, res, [key]) => lan.label(key, req)],
+  ['POST', /^\/api\/lan\/devices\/([\w.-]+)\/forget$/, (req, res, [key]) => lan.forget(key)],
+  ['POST', /^\/api\/lan\/devices\/([\w.-]+)\/(\w+)$/, (req, res, [key, name]) => lan.action(key, name, req)],
+  // A device's web interface on the proxy port (server/lanweb.js); answered by this dashboard only.
+  ['POST', /^\/api\/lanweb\/open$/, (req) => lanweb.open(req)],
   ['GET', /^\/api\/cecil$/, () => cecil.health()],
   ['GET', /^\/api\/caddy$/, () => caddy.read()],
 
@@ -160,6 +170,11 @@ const routes = [
   ['POST', /^\/api\/deploy\/([\w-]+)\/rollback$/, (req, res, [id]) => deploy.rollback(req, res, id)],
 
   ...terminalRoutes(''),
+  // On an agent only: a device on its LAN for the main dashboard's web proxy. Never on a dashboard
+  // that browsers use: a device's page on the dashboard's own origin could call its API.
+  ...(agent.enabled ? ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'].map((method) => [
+    method, /^\/api\/lan\/web\/([\d.]+)\/(\d+)(\/.*)?$/, (req, res, [ip, port, rest], url) => lan.webProxy(req, res, ip, port, (rest || '/') + url.search),
+  ]) : []),
 ];
 
 // The terminal of this machine, or of another one through ssh (see server/terminal.js).
@@ -198,6 +213,8 @@ async function handleApi(req, res, url) {
   const remote = pathname.match(/^\/api\/servers\/([a-z0-9-]+)(\/api\/.*)$/);
   if (remote) {
     const [, server, rest] = remote;
+    // Device pages only through the proxy port, never on this origin (see server/lanweb.js).
+    if (rest.startsWith('/api/lan/web/')) throw new HttpError(404, 'not found');
     // Answered here: the terminal runs over ssh from this machine, and deploys are built here.
     if (rest.startsWith('/api/terminal/')) return runRoute(req, res, new URL(rest + url.search, 'http://x'), terminalRoutes(server));
     if (rest === '/api/deploy' || rest.startsWith('/api/deploy/')) {
@@ -286,6 +303,7 @@ server.on('upgrade', (req, socket, head) => {
 
 monitor.start();
 system.startAutoRetry();
+if (!agent.enabled) lanweb.start();
 
 server.listen(PORT, HOST, () => {
   console.log(`${agent.enabled ? 'Agent' : 'Dashboard'} on http://${HOST}:${PORT}`);

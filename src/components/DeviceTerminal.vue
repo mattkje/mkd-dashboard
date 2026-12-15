@@ -4,9 +4,14 @@ import { Terminal } from '@xterm/xterm';
 import { FitAddon } from '@xterm/addon-fit';
 import '@xterm/xterm/css/xterm.css';
 
-// A device's shell (`adb shell`, or ssh for an Apple TV) through the terminal WebSocket (server/terminal.js, ?device=).
+// A device's shell (`adb shell`, or ssh for an Apple TV) through the terminal WebSocket (server/terminal.js, ?device=),
+// or with `query` any other one-off shell it offers (?ssh=<LAN address>&user=… from the Network page).
 // Unlike the main terminal there's no tmux: the shell ends when you leave the page.
-const props = defineProps({ device: { type: String, required: true }, label: { type: String, default: 'adb shell' } });
+const props = defineProps({
+  device: { type: String, default: '' },
+  query: { type: Object, default: null },
+  label: { type: String, default: 'adb shell' },
+});
 
 const host = ref(null);
 const connected = ref(false);
@@ -35,7 +40,7 @@ function send(message) {
 function connect() {
   ended.value = false;
   term.reset();
-  const params = new URLSearchParams({ device: props.device, cols: term.cols, rows: term.rows });
+  const params = new URLSearchParams({ ...(props.query || { device: props.device }), cols: term.cols, rows: term.rows });
   ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/api/terminal?${params}`);
   ws.onopen = () => { connected.value = true; term.focus(); };
   ws.onmessage = (e) => term.write(e.data);
@@ -64,7 +69,7 @@ onUnmounted(() => {
   <div class="device-term">
     <div class="bar">
       <span class="small"><span class="sdot" :class="connected ? 'up' : 'down'"></span> {{ label }}</span>
-      <button v-if="ended" type="button" class="btn small" @click="connect">Reconnect</button>
+      <MkdButton size="sm" v-if="ended" @click="connect">Reconnect</MkdButton>
     </div>
     <div ref="host" class="screen" @click="term.focus()"></div>
   </div>

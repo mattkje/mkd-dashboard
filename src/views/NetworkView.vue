@@ -1,11 +1,23 @@
 <script setup>
-import { computed, onMounted, onUnmounted, ref } from 'vue';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import EmptyState from '../components/EmptyState.vue';
+import LanDevices from '../components/LanDevices.vue';
 import { localJson } from '../api.js';
 import { fallback, thumb } from '../pictures.js';
+import { state } from '../store.js';
 import { toast } from '../toast.js';
 
-// The tailnet, as `tailscale status` on this machine sees it (server/tailscale.js).
+// Two views: the tailnet, as `tailscale status` on this machine sees it (server/tailscale.js),
+// and the local network this machine is on (components/LanDevices.vue). ?view=lan picks the second.
+// Another server (its agent) gets only the local network view: its own LAN; the tailnet is this one's.
+const route = useRoute();
+const router = useRouter();
+const remote = computed(() => Boolean(state.server));
+const serverName = computed(() => state.servers.find((s) => s.id === state.server)?.name || state.server);
+const view = computed(() => (remote.value || route.query.view === 'lan' ? 'lan' : 'tailnet'));
+const setView = (v) => router.replace({ query: { ...route.query, view: v === 'lan' ? 'lan' : undefined } });
+
 const data = ref(null);
 const error = ref('');
 const query = ref('');
@@ -21,7 +33,15 @@ async function refresh() {
     error.value = err.message;
   }
 }
-onMounted(() => { refresh(); timer = setInterval(refresh, 15000); });
+// The tailnet list refreshes only while it's shown.
+function startTailnet() {
+  clearInterval(timer);
+  if (view.value !== 'tailnet') return;
+  refresh();
+  timer = setInterval(refresh, 15000);
+}
+onMounted(startTailnet);
+watch(view, startTailnet);
 onUnmounted(() => clearInterval(timer));
 
 const DAY = 86400000;
@@ -103,14 +123,22 @@ async function copy(address) {
     <div class="page-head">
       <div>
         <h1 class="title">Network</h1>
-        <p class="muted small">
+        <p v-if="view === 'lan'" class="muted small">Devices on the local network {{ remote ? serverName : 'this server' }} is connected to.</p>
+        <p v-else class="muted small">
           Machines on your tailnet<template v-if="data?.dnsSuffix"> ({{ data.dnsSuffix }})</template>, as this server sees them.
         </p>
       </div>
-      <button type="button" class="btn small" @click="refresh">Refresh</button>
+      <div class="head-actions">
+        <div v-if="!remote" class="seg" role="tablist" aria-label="Network">
+          <button type="button" role="tab" :aria-selected="view === 'tailnet'" :class="{ on: view === 'tailnet' }" @click="setView('tailnet')">Tailnet</button>
+          <button type="button" role="tab" :aria-selected="view === 'lan'" :class="{ on: view === 'lan' }" @click="setView('lan')">Local network</button>
+        </div>
+        <MkdButton size="sm" v-if="view === 'tailnet'" @click="refresh">Refresh</MkdButton>
+      </div>
     </div>
 
-    <EmptyState v-if="error" error title="Tailscale isn’t available" :text="error" />
+    <LanDevices v-if="view === 'lan'" />
+    <EmptyState v-else-if="error" error title="Tailscale isn’t available" :text="error" />
     <div v-else-if="!data" class="skeleton" style="height: 420px"></div>
     <template v-else>
       <div v-for="h in data.health" :key="h" class="banner bad small">{{ h }}</div>
@@ -184,7 +212,8 @@ async function copy(address) {
 
 <style scoped>
 .title { margin: 0 0 2px; font-size: 24px; font-weight: 600; letter-spacing: -0.025em; }
-.page-head { margin-bottom: 20px; }
+.page-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+.head-actions { display: flex; align-items: center; gap: 8px; }
 .page-head p { margin: 0; }
 
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }

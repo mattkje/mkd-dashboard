@@ -153,6 +153,43 @@ function handleUpgrade(req, socket, head) {
     });
     return;
   }
+  // An ssh login to a device on the LAN (Network page): interactive, so a password prompt or a
+  // new host key question shows in the terminal. Only addresses on this machine's own LAN; with
+  // ?server=, a private address on that server's LAN, reached by ssh to the server and on from there.
+  const sshTarget = params.get('ssh');
+  if (sshTarget) {
+    const lan = require('./lan');
+    const user = params.get('user') || '';
+    const via = params.get('server') || '';
+    let viaHost = null;
+    try {
+      viaHost = via ? sshHost(via) : null;
+    } catch {
+      socket.end('HTTP/1.1 404 Not Found\r\nConnection: close\r\n\r\n');
+      return;
+    }
+    // That server's ssh alias for the device (from its scan), which carries its user and key.
+    const alias = via && !user ? params.get('alias') || '' : '';
+    const allowed = via ? lan.isPrivateIp(sshTarget) : lan.onLan(sshTarget);
+    if (!allowed || (user && !lan.USER.test(user)) || (alias && !/^[\w.-]{1,64}$/.test(alias))) {
+      socket.end('HTTP/1.1 400 Bad Request\r\nConnection: close\r\n\r\n');
+      return;
+    }
+    const inner = ['ssh', '-o', 'ConnectTimeout=10', '-o', 'ServerAliveInterval=30'];
+    let command;
+    if (viaHost) {
+      // The other server's own ssh settings (its ~/.ssh/config) apply to the second hop.
+      command = ['ssh', ...SSH_OPTIONS, '-tt', viaHost, [...inner, '-tt', user ? `${user}@${sshTarget}` : alias || sshTarget].map(quote).join(' ')];
+    } else {
+      // Without a user, an ssh alias for that address (its user and key) if there is one.
+      command = [...inner, user ? `${user}@${sshTarget}` : lan.sshAliases().get(sshTarget) || sshTarget];
+    }
+    wss.handleUpgrade(req, socket, head, (ws) => {
+      connect(ws, auth.sessionKey(req), null, parseSize(params), null, '', null, command)
+        .catch((err) => { ws.send(`\r\nCould not start ssh: ${err.message}\r\n`); ws.close(); });
+    });
+    return;
+  }
   const name = params.get('session');
   const server = params.get('server') || '';
   let host = null;

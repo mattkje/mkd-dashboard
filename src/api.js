@@ -2,7 +2,7 @@ import { lockedOut, state } from './store.js';
 
 // Requests while another server is shown go to its agent, through this dashboard
 // (/api/servers/<id>/api/...). Signing in and the list of servers are always this one's.
-const LOCAL_ONLY = /^\/api\/(session|login|logout|servers)(\/|$|\?)/;
+const LOCAL_ONLY = /^\/api\/(session|login|logout|servers|lanweb)(\/|$|\?)/;
 
 export function apiUrl(url) {
   return state.server && url.startsWith('/api/') && !LOCAL_ONLY.test(url) ? `/api/servers/${state.server}${url}` : url;
